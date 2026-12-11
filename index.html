@@ -259,6 +259,29 @@ details.paste .check input { width: 18px; height: 18px; accent-color: var(--acce
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- Foto-Scan ---------- */
+.scan-hint { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
+.scan-box { text-align: center; padding: 30px 6px; }
+.scan-box .bar { max-width: 320px; margin: 14px auto 10px; }
+.scan-box .bar-fill { background: var(--accent); }
+.scan-status { font-weight: 600; margin: 0; }
+.scan-note { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+.scan-err { text-align: left; }
+.scan-err ul { color: var(--muted); padding-left: 20px; margin: 8px 0 18px; }
+.photo { border: 1.5px solid var(--line); border-radius: 12px; overflow: auto; max-height: 55vh; margin: 0 0 10px; background: var(--card); }
+.photo canvas { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.photo.zoom canvas { width: 260%; cursor: zoom-out; }
+details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: var(--muted); }
+.review-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; }
+.review-head h2 { font: 700 1.2rem/1.2 var(--serif); margin: 0; }
+.row.unsure .field { border-color: var(--again); }
+.review-foot {
+  position: sticky; bottom: 0; background: var(--bg);
+  padding: 12px 0 calc(6px + env(safe-area-inset-bottom)); margin-top: 14px;
+  border-top: 1.5px solid var(--line);
+}
+.review-foot .scan-note { margin: 0 0 8px; text-align: center; }
+
 @media (max-width: 370px) {
   .seg button { font-size: .76rem; padding-inline: 2px; }
   .actions .btn { font-size: .92rem; }
@@ -362,10 +385,12 @@ details.paste .check input { width: 18px; height: 18px; accent-color: var(--acce
 
   function render(r) {
     keyHandler = null;
+    stopOcr();
     app.replaceChildren();
     window.scrollTo(0, 0);
     var deck = r.id ? findDeck(r.id) : null;
-    if (r.view === 'edit' && deck) { document.body.dataset.view = 'edit'; viewEdit(deck); }
+    if (r.view === 'scan' && deck && pendingScan) { document.body.dataset.view = 'scan'; viewScan(deck); }
+    else if ((r.view === 'edit' || r.view === 'scan') && deck) { document.body.dataset.view = 'edit'; viewEdit(deck); }
     else if (r.view === 'study' && deck && validCards(deck).length) { document.body.dataset.view = 'study'; viewStudy(deck); }
     else { document.body.dataset.view = 'home'; viewHome(); }
   }
@@ -520,6 +545,23 @@ details.paste .check input { width: 18px; height: 18px; accent-color: var(--acce
         msg)
     ));
 
+    function pick(e) {
+      var file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      pendingScan = file;
+      go('scan', deck.id);
+    }
+    var camInput = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true, onchange: pick });
+    var fileInput = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: pick });
+    app.appendChild(h('section', { class: 'section' },
+      h('h2', null, 'Aus dem Buch scannen'),
+      h('p', { class: 'scan-hint' }, 'Fotografiere eine Vokabelseite. Die Spalten für Fremdsprache und Deutsch werden erkannt, Beispielsätze bleiben weg. Du prüfst die Liste, bevor sie übernommen wird.'),
+      h('div', { class: 'grid2' },
+        h('button', { class: 'btn', onclick: function () { camInput.click(); } }, 'Foto machen'),
+        h('button', { class: 'btn', onclick: function () { fileInput.click(); } }, 'Bild auswählen')),
+      camInput, fileInput));
+
     app.appendChild(h('section', { class: 'section' },
       h('h2', null, 'Karten', count), cols, rows, none));
     deck.cards.forEach(function (c) { rows.appendChild(rowFor(c)); });
@@ -532,6 +574,431 @@ details.paste .check input { width: 18px; height: 18px; accent-color: var(--acce
       } }, 'Liste löschen')
     ));
     refreshMeta();
+  }
+
+  /* ---------- Foto-Scan: Texterkennung im Browser (Tesseract.js) ---------- */
+  var OCR = window.VOKABOX_OCR || {};   // nur für Tests: lokale Pfade statt CDN
+  var OCR_SRC = OCR.script || 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+  var OCR_LANGS = {
+    spanisch: 'spa', englisch: 'eng', 'französisch': 'fra', franzoesisch: 'fra', italienisch: 'ita',
+    latein: 'lat', portugiesisch: 'por', 'niederländisch': 'nld', 'holländisch': 'nld', 'türkisch': 'tur',
+    polnisch: 'pol', schwedisch: 'swe', 'dänisch': 'dan', norwegisch: 'nor', russisch: 'rus',
+    griechisch: 'ell', tschechisch: 'ces', kroatisch: 'hrv', finnisch: 'fin', ungarisch: 'hun',
+    'rumänisch': 'ron', katalanisch: 'cat'
+  };
+  var pendingScan = null, activeWorker = null, scanToken = 0;
+
+  function stopOcr() {
+    scanToken++;
+    if (activeWorker) { try { activeWorker.terminate(); } catch (e) {} activeWorker = null; }
+  }
+  function loadOcr() {
+    if (window.Tesseract) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = OCR_SRC;
+      s.onload = function () { res(); };
+      s.onerror = function () { s.remove(); rej(new Error('load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function toCanvas(file) {
+    function draw(src, w, hh) {
+      var sc = Math.min(2, 3600 / Math.max(w, hh));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * sc); c.height = Math.round(hh * sc);
+      var ctx = c.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(src, 0, 0, c.width, c.height);
+      return c;
+    }
+    function viaImg() {
+      return new Promise(function (res, rej) {
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () { var c = draw(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); res(c); };
+        img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('image')); };
+        img.src = url;
+      });
+    }
+    if (!window.createImageBitmap) return viaImg();
+    return createImageBitmap(file).then(function (bm) {
+      var c = draw(bm, bm.width, bm.height);
+      if (bm.close) bm.close();
+      return c;
+    }, viaImg);
+  }
+
+  /* Vokabox: ordnet OCR-Zeilen (Text + Rahmen) zu Vokabelpaaren. Reine Funktion, ohne DOM. */
+  function vokaboxLayout(rawLines) {
+    var GERMAN = /(^|[^a-zäöüß])(der|die|das|ein|eine|einen|etw|jdm|jdn|jmd|sich|sein|haben|werden|nicht|und|oder|mit|von|für|auf|zu|ich|sehr)(?![a-zäöüß])/i;
+    function letters(t) { return (t.match(/\p{L}/gu) || []).length; }
+    function median(a) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
+    function join(a, b) { return (a + ' ' + b).replace(/\s+/g, ' ').trim(); }
+
+    // 1) Zeilen an großen Wortlücken teilen, Müll aussortieren
+    var hAll = median(rawLines.filter(function (l) { return letters(l.text) >= 4; })
+      .map(function (l) { return l.bbox.y1 - l.bbox.y0; })) || 20;
+    var segs = [];
+    rawLines.forEach(function (l) {
+      var words = (l.words && l.words.length) ? l.words : [{ text: l.text, bbox: l.bbox, confidence: l.conf }];
+      var cur = null;
+      words.forEach(function (w) {
+        var b = w.bbox, t = w.text, c = w.confidence || 0;
+        if (!t || !t.trim()) return;
+        if (cur && b.x0 - cur.x1 < 3 * hAll) {
+          cur.text += ' ' + t; cur.x1 = Math.max(cur.x1, b.x1);
+          cur.y0 = Math.min(cur.y0, b.y0); cur.y1 = Math.max(cur.y1, b.y1); cur.cs.push(c);
+        } else {
+          cur = { text: t, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, cs: [c] };
+          segs.push(cur);
+        }
+      });
+    });
+    segs.forEach(function (s) { s.conf = s.cs.reduce(function (a, b) { return a + b; }, 0) / s.cs.length; });
+    segs = segs.filter(function (s) {
+      var n = letters(s.text);
+      if (n < 1) return false;
+      if (n < 2) return s.conf >= 80;
+      if (n <= 3) return s.conf >= 50;
+      return true;
+    });
+    if (segs.length < 4) return { entries: [], columns: 0, germanFound: false };
+    var h = median(segs.filter(function (s) { return letters(s.text) >= 4; }).map(function (s) { return s.y1 - s.y0; })) || hAll;
+    segs.forEach(function (s) { s.yc = (s.y0 + s.y1) / 2; });
+
+    // 2) Spalten finden: linke Kanten einer Spalte liegen auf einer (schrägen) Geraden
+    var pool = segs.slice(), cols = [], tol = 0.8 * h, minCol = 4;
+    while (pool.length >= minCol && cols.length < 8) {
+      var best = null;
+      for (var i = 0; i < pool.length; i++) {
+        for (var j = i + 1; j < pool.length; j++) {
+          var dy = pool[j].yc - pool[i].yc;
+          if (Math.abs(dy) < 4 * h) continue;
+          var a = (pool[j].x0 - pool[i].x0) / dy;
+          if (Math.abs(a) > 0.4) continue;
+          var b0 = pool[i].x0 - a * pool[i].yc, n = 0;
+          for (var k = 0; k < pool.length; k++) if (Math.abs(pool[k].x0 - (a * pool[k].yc + b0)) < tol) n++;
+          if (!best || n > best.n) best = { a: a, b: b0, n: n };
+        }
+      }
+      if (!best || best.n < minCol) break;
+      var inl = pool.filter(function (s) { return Math.abs(s.x0 - (best.a * s.yc + best.b)) < tol; });
+      // Ausgleichsgerade, dann nochmal großzügiger einsammeln
+      var my = 0, mx = 0; inl.forEach(function (s) { my += s.yc; mx += s.x0; }); my /= inl.length; mx /= inl.length;
+      var sxy = 0, syy = 0; inl.forEach(function (s) { sxy += (s.yc - my) * (s.x0 - mx); syy += (s.yc - my) * (s.yc - my); });
+      var a2 = syy ? sxy / syy : 0, b2 = mx - a2 * my;
+      inl = pool.filter(function (s) { return Math.abs(s.x0 - (a2 * s.yc + b2)) < 1.1 * h; });
+      cols.push({ a: a2, b: b2, segs: inl });
+      pool = pool.filter(function (s) { return inl.indexOf(s) < 0; });
+    }
+    if (!cols.length) return { entries: [], columns: 0, germanFound: false };
+    var biggest = Math.max.apply(null, cols.map(function (c) { return c.segs.length; }));
+    var small = cols.filter(function (c) { return c.segs.length < Math.max(minCol, 0.25 * biggest); });
+    cols = cols.filter(function (c) { return small.indexOf(c) < 0; });
+    small.forEach(function (c) { pool = pool.concat(c.segs); });
+    var ymid = median(segs.map(function (s) { return s.yc; }));
+    cols.sort(function (p, q) { return (p.a * ymid + p.b) - (q.a * ymid + q.b); });
+
+    // 3) Bruchstücke (liegen auf keiner Spaltenkante) an den linken Nachbarn derselben Zeile hängen
+    var anchored = [];
+    cols.forEach(function (c, ci) {
+      var next = cols[ci + 1];
+      c.segs.forEach(function (s) {
+        s.col = ci; anchored.push(s);
+        s.xMax = next ? next.a * s.yc + next.b - 0.6 * h : Infinity;
+      });
+    });
+    pool.sort(function (p, q) { return p.x0 - q.x0; }).forEach(function (f) {
+      var bestS = null, bestGap = 3.5 * h;
+      anchored.forEach(function (s) {
+        var ov = Math.min(s.y1, f.y1) - Math.max(s.y0, f.y0);
+        if (ov < 0.4 * Math.min(s.y1 - s.y0, f.y1 - f.y0)) return;
+        var gap = f.x0 - s.x1;
+        if (gap > -0.5 * h && gap < bestGap) { bestGap = gap; bestS = s; }
+      });
+      if (bestS) {
+        bestS.text = join(bestS.text, f.text); bestS.x1 = Math.max(bestS.x1, f.x1);
+        bestS.conf = Math.min(bestS.conf, f.conf); bestS.merged = true;
+      }
+    });
+    cols.forEach(function (c) { c.segs.sort(function (p, q) { return p.yc - q.yc; }); });
+
+    // 4) Deutsche Spalte erkennen; Fremdsprache ist die kürzere Nachbarspalte
+    cols.forEach(function (c) {
+      var g = 0, len = 0;
+      c.segs.forEach(function (s) { if (GERMAN.test(s.text) || /[äöüß]/i.test(s.text)) g++; len += s.text.length; });
+      c.german = g / c.segs.length; c.avgLen = len / c.segs.length;
+    });
+    var gi = 0, germanFound = false;
+    cols.forEach(function (c, i) { if (c.german > cols[gi].german) gi = i; });
+    if (cols.length < 2) return { entries: [], columns: 1, germanFound: false };
+    if (cols[gi].german >= 0.2) germanFound = true; else gi = 1;
+    var fi;
+    if (gi === 0) fi = 1;
+    else if (gi === cols.length - 1) fi = gi - 1;
+    else fi = cols[gi - 1].avgLen <= cols[gi + 1].avgLen * 1.15 ? gi - 1 : gi + 1;
+    var F = cols[fi].segs, G = cols[gi].segs;
+
+    // 5) Zeilen zuordnen: Reihenfolge bleibt erhalten, der Höhenversatz ändert sich nur langsam
+    var pitches = [];
+    for (var p = 1; p < F.length; p++) pitches.push(F[p].yc - F[p - 1].yc);
+    var u = median(pitches) || 2.5 * h, SKIP = 0.35, LOOK = 5;
+    var cost = [], prev = [];
+    var bestEnd = null;
+    for (var x = 0; x < F.length; x++) {
+      cost.push([]); prev.push([]);
+      for (var y = 0; y < G.length; y++) {
+        var d = G[y].yc - F[x].yc, own = 0.3 * Math.abs(d) / u;
+        if (Math.abs(d) > 1.6 * u) { cost[x][y] = Infinity; prev[x][y] = null; continue; }
+        var bc = own + SKIP * (x + y), bp = null;
+        for (var x2 = Math.max(0, x - LOOK); x2 < x; x2++) {
+          for (var y2 = Math.max(0, y - LOOK); y2 < y; y2++) {
+            if (cost[x2][y2] === Infinity) continue;
+            var d2 = G[y2].yc - F[x2].yc;
+            var c2 = cost[x2][y2] + own + 1.5 * Math.abs(d - d2) / u + SKIP * ((x - x2 - 1) + (y - y2 - 1));
+            if (c2 < bc) { bc = c2; bp = [x2, y2]; }
+          }
+        }
+        cost[x][y] = bc; prev[x][y] = bp;
+        var total = bc + SKIP * ((F.length - 1 - x) + (G.length - 1 - y));
+        if (!bestEnd || total < bestEnd.c) bestEnd = { c: total, x: x, y: y };
+      }
+    }
+    var matchF = {}, matchG = {};
+    for (var cur2 = bestEnd && [bestEnd.x, bestEnd.y]; cur2; cur2 = prev[cur2[0]][cur2[1]]) {
+      matchF[cur2[0]] = cur2[1]; matchG[cur2[1]] = cur2[0];
+    }
+
+    // 6) Einträge bauen; umbrochene Zeilen anhängen
+    var entries = [];
+    F.forEach(function (s, i) {
+      if (matchF[i] != null) { entries.push({ f: [s], d: [G[matchF[i]]], y: s.yc, fi: i, gi: matchF[i] }); return; }
+      var last = entries[entries.length - 1];
+      if (i > 0 && last && last.fi === i - 1 && s.yc - F[i - 1].yc < 0.85 * u) { last.f.push(s); last.fi = i; return; }
+      entries.push({ f: [s], d: [], y: s.yc, fi: i, gi: null });
+    });
+    G.forEach(function (s, j) {
+      if (matchG[j] != null) return;
+      var host = null;
+      entries.forEach(function (e) { if (e.gi === j - 1) host = e; });
+      if (host && s.yc - G[j - 1].yc < 0.85 * u) { host.d.push(s); host.gi = j; return; }
+      entries.push({ f: [], d: [s], y: s.yc - 0.01, fi: null, gi: j });
+    });
+    entries.sort(function (p, q) { return p.y - q.y; });
+    // Seitentitel und Seitenzahlen: einzelne Zellen ober- und unterhalb der zugeordneten Zeilen weglassen
+    var firstY = Infinity, lastY = -Infinity;
+    entries.forEach(function (e) { if (e.f.length && e.d.length) { firstY = Math.min(firstY, e.y); lastY = Math.max(lastY, e.y); } });
+    entries = entries.filter(function (e) { return (e.f.length && e.d.length) || (e.y > firstY && e.y < lastY); });
+
+    return { entries: entries, columns: cols.length, germanFound: germanFound, lineHeight: h };
+  }
+
+  /* Macht aus den zugeordneten Zellen fertige Paare (Verweise und Satzzeichen-Reste entfernen). */
+  function vokaboxPairs(entries) {
+    function letters(t) { return (t.match(/\p{L}/gu) || []).length; }
+    function clean(t) {
+      t = t
+        .replace(/\s*[>»›►▶▸|]*\s*\b[pP]?\s*[LlI]?os verb[o0]s?\b.*$/i, '')      // Verweise wie "► Los verbos, p. 137"
+        .replace(/\s*[>»›►▶▸]+[^>»›►▶▸]*\b[pP]\.?\s*\d+\s*$/, '')
+        .replace(/^[\s|>»›*=~_.,;:\-–]+/, '').replace(/[\s|>»›*=~_\-–]+$/, '')
+        .replace(/\s+([,.;:!?)])/g, '$1').replace(/\(\s+/g, '(')
+        .replace(/\s+/g, ' ').trim();
+      if (!/[1-9]/.test(t)) t = t.replace(/(^|[\s(.…])0(?=$|[\s.…)>+])/g, '$1o');   // einzelne "0" ist fast immer ein "o"
+      return t;
+    }
+    function cell(segs) {
+      var conf = 100;
+      var text = segs.map(function (s) { conf = Math.min(conf, s.conf); return s.text; }).join(' ');
+      return { text: clean(text), conf: segs.length ? conf : 0 };
+    }
+    var pairs = [];
+    entries.forEach(function (e) {
+      var f = cell(e.f), d = cell(e.d);
+      if (!f.text && !d.text) return;
+      if ((!f.text || !d.text) && letters(f.text + d.text) < 3) return;
+      pairs.push({ f: f.text, d: d.text, unsure: !f.text || !d.text || f.conf < 60 || d.conf < 60 });
+    });
+    return pairs;
+  }
+
+  function scanError(kind) { var e = new Error(kind); e.kind = kind; return e; }
+
+  async function runScan(deck, file, ui, token) {
+    function alive() { return token === scanToken; }
+    ui.step('Foto wird vorbereitet …', 0.02);
+    var canvas;
+    try { canvas = await toCanvas(file); } catch (e) { throw scanError('image'); }
+    if (!alive()) return null;
+
+    ui.step('Texterkennung wird geladen …', 0.05);
+    var phase = 0, worker;
+    var cfg = {
+      logger: function (m) {
+        if (!alive()) return;
+        if (m.status === 'recognizing text') { if (phase === 1) ui.step('Text wird gelesen …', 0.2 + 0.5 * (m.progress || 0)); }
+        else if (phase === 0) ui.step('Texterkennung wird geladen …', 0.05 + 0.15 * (m.progress || 0));
+      }
+    };
+    if (OCR.workerPath) cfg.workerPath = OCR.workerPath;
+    if (OCR.corePath) cfg.corePath = OCR.corePath;
+    if (OCR.langPath) cfg.langPath = OCR.langPath;
+    var foreign = OCR_LANGS[(deck.lang || '').trim().toLowerCase()] || 'eng';
+    var langs = foreign === 'deu' ? ['deu'] : [foreign, 'deu'];
+    try {
+      await loadOcr();
+      worker = await window.Tesseract.createWorker(langs, 1, cfg);
+    } catch (e) { throw scanError('offline'); }
+    if (!alive()) { worker.terminate(); return null; }
+    activeWorker = worker;
+
+    phase = 1;
+    await worker.setParameters({ tessedit_pageseg_mode: '11' });   // verstreuter Text: Zellen einzeln finden
+    var res = await worker.recognize(canvas, {}, { blocks: true, text: false });
+    if (!alive()) return null;
+    var lines = [];
+    (res.data.blocks || []).forEach(function (b) {
+      b.paragraphs.forEach(function (p) {
+        p.lines.forEach(function (l) { lines.push({ text: (l.text || '').trim(), bbox: l.bbox, conf: l.confidence, words: l.words }); });
+      });
+    });
+
+    ui.step('Spalten werden zugeordnet …', 0.72);
+    var lay = vokaboxLayout(lines), pairs;
+    if (lay.entries.length) {
+      // zweiter Durchgang: unsichere oder zerstückelte Zellen einzeln als Zeile lesen
+      phase = 2;
+      var todo = [];
+      lay.entries.forEach(function (en) {
+        en.f.concat(en.d).forEach(function (sg) { if (sg.merged || sg.conf < 93) todo.push(sg); });
+      });
+      await worker.setParameters({ tessedit_pageseg_mode: '7' });
+      var pad = Math.round(lay.lineHeight * 0.35), crop = document.createElement('canvas'), cctx = crop.getContext('2d');
+      for (var i = 0; i < todo.length; i++) {
+        if (!alive()) return null;
+        var sg = todo[i];
+        var x = Math.max(0, Math.round(sg.x0 - pad)), y = Math.max(0, Math.round(sg.y0 - pad));
+        // nach rechts etwas weiter lesen (abgeschnittene Wortenden), aber nicht in die nächste Spalte
+        var right = Math.max(sg.x1 + pad, Math.min(sg.x1 + 5 * lay.lineHeight, sg.xMax));
+        var w = Math.min(canvas.width - x, Math.round(right - x));
+        var hh = Math.min(canvas.height - y, Math.round(sg.y1 - sg.y0 + 2 * pad));
+        if (w < 4 || hh < 4) continue;
+        crop.width = w; crop.height = hh;
+        cctx.drawImage(canvas, x, y, w, hh, 0, 0, w, hh);
+        var r2 = await worker.recognize(crop);
+        var t2 = (r2.data.text || '').replace(/\s+/g, ' ').trim(), c2 = r2.data.confidence || 0;
+        if (t2 && (c2 > sg.conf || (sg.merged && c2 >= 50))) { sg.text = t2; sg.conf = c2; }
+        ui.step('Feinschliff …', 0.75 + 0.25 * (i + 1) / todo.length);
+      }
+      pairs = vokaboxPairs(lay.entries);
+      if (lay.germanFound) {
+        // Akzente, die zur falschen Sprache gehören, zurechtrücken (á/ä, ó/ö, ú/ü)
+        var toDe = { 'á': 'ä', 'ó': 'ö', 'ú': 'ü', 'Á': 'Ä', 'Ó': 'Ö', 'Ú': 'Ü' }, toRom = { 'ä': 'á', 'ö': 'ó', 'Ä': 'Á', 'Ö': 'Ó' };
+        var romance = /^(spa|ita|por|cat)$/.test(foreign);
+        pairs.forEach(function (pr) {
+          pr.d = pr.d.replace(/[áóúÁÓÚ]/g, function (ch) { return toDe[ch]; });
+          if (romance) pr.f = pr.f.replace(/[äöÄÖ]/g, function (ch) { return toRom[ch]; });
+        });
+      }
+    } else {
+      // keine Spalten gefunden: vielleicht eine Liste mit Trennzeichen ("casa = Haus")
+      lines.sort(function (a, b) { return a.bbox.y0 - b.bbox.y0; });
+      pairs = parseLines(lines.map(function (l) { return l.text; }).join('\n'), false).ok
+        .map(function (c) { return { f: c.f, d: c.d, unsure: false }; });
+      if (pairs.length < 2) pairs = [];
+    }
+    if (activeWorker === worker) activeWorker = null;
+    worker.terminate();
+    if (!alive()) return null;
+    if (!pairs.length) throw scanError(lines.length < 4 ? 'notext' : 'nocolumns');
+    return { pairs: pairs, canvas: canvas, germanFound: lay.germanFound || !lay.entries.length };
+  }
+
+  function viewScan(deck) {
+    var file = pendingScan; pendingScan = null;
+    var token = scanToken;
+    var body = h('div');
+    app.appendChild(h('div', { class: 'topbar' },
+      h('button', { class: 'btn ghost', onclick: back }, '‹ Zurück')));
+    app.appendChild(body);
+
+    var status = h('p', { class: 'scan-status', role: 'status' }, 'Foto wird vorbereitet …');
+    var fill = h('div', { class: 'bar-fill' });
+    body.appendChild(h('div', { class: 'scan-box' }, status, h('div', { class: 'bar' }, fill),
+      h('p', { class: 'scan-note' }, 'Das Foto bleibt auf deinem Gerät. Beim ersten Mal werden die Sprachdaten geladen, das dauert etwas länger.')));
+    var ui = { step: function (text, p) { if (text) status.textContent = text; fill.style.width = Math.round(100 * p) + '%'; } };
+
+    runScan(deck, file, ui, token).then(function (res) {
+      if (res && token === scanToken) review(res);
+    }, function (err) {
+      if (token !== scanToken) return;
+      var kind = err && err.kind, msg, tips = null;
+      if (kind === 'offline') msg = 'Die Texterkennung konnte nicht geladen werden. Dafür brauchst du Internet – beim ersten Mal etwas länger, weil die Sprachdaten geladen werden.';
+      else if (kind === 'image') msg = 'Dieses Bild konnte nicht geöffnet werden. Versuch es mit einem anderen Foto.';
+      else {
+        msg = kind === 'notext' ? 'Auf dem Foto wurde kein Text erkannt.' : 'Ich konnte keine zwei Vokabelspalten erkennen.';
+        tips = h('ul', null,
+          h('li', null, 'Fotografiere die Seite möglichst gerade von oben.'),
+          h('li', null, 'Sorge für gutes Licht ohne Schatten.'),
+          h('li', null, 'Geh so nah ran, dass die Vokabelspalten das Bild füllen.'));
+      }
+      body.replaceChildren(h('div', { class: 'scan-box scan-err' },
+        h('p', { class: 'scan-status' }, msg), tips,
+        h('button', { class: 'btn wide', onclick: back }, 'Zurück zur Liste')));
+    });
+
+    function review(res) {
+      var found = res.pairs.map(function (p) { return { f: p.f, d: p.d, unsure: p.unsure }; });
+      var rows = h('div', { class: 'rows' });
+      var addBtn = h('button', { class: 'btn primary wide', onclick: takeOver });
+      var skipNote = h('p', { class: 'scan-note' });
+      var title = h('h2');
+      function complete() { return found.filter(function (p) { return p.f.trim() && p.d.trim(); }); }
+      function refresh() {
+        var n = complete().length, rest = found.length - n;
+        title.textContent = found.length + (found.length === 1 ? ' Zeile erkannt' : ' Zeilen erkannt');
+        addBtn.textContent = n + (n === 1 ? ' Karte übernehmen' : ' Karten übernehmen');
+        addBtn.disabled = !n;
+        skipNote.textContent = rest ? rest + (rest === 1 ? ' unvollständige Zeile wird' : ' unvollständige Zeilen werden') + ' übersprungen.' : '';
+        skipNote.hidden = !rest;
+      }
+      function rowFor(p) {
+        var row = h('div', { class: 'row' + (p.unsure ? ' unsure' : '') },
+          h('input', { class: 'field', value: p.f, 'aria-label': langOf(deck), autocapitalize: 'off',
+            oninput: function (e) { p.f = e.target.value; refresh(); } }),
+          h('input', { class: 'field', value: p.d, 'aria-label': 'Deutsch', autocapitalize: 'off',
+            oninput: function (e) { p.d = e.target.value; refresh(); } }),
+          h('button', { class: 'x', 'aria-label': 'Zeile löschen', title: 'Zeile löschen',
+            onclick: function () { found.splice(found.indexOf(p), 1); row.remove(); refresh(); } }, '✕'));
+        return row;
+      }
+      function drawRows() { rows.replaceChildren.apply(rows, found.map(rowFor)); refresh(); }
+      function swap() {
+        found.forEach(function (p) { var t = p.f; p.f = p.d; p.d = t; });
+        drawRows();
+      }
+      function takeOver() {
+        var list = complete();
+        list.forEach(function (p) { deck.cards.push({ id: uid(), f: p.f.trim(), d: p.d.trim() }); });
+        save();
+        toast(list.length + (list.length === 1 ? ' Karte hinzugefügt' : ' Karten hinzugefügt'));
+        back();
+      }
+      var photo = h('div', { class: 'photo', onclick: function () { photo.classList.toggle('zoom'); } }, res.canvas);
+      var unsure = found.some(function (p) { return p.unsure; });
+      body.replaceChildren(
+        h('div', { class: 'review-head' }, title,
+          h('button', { class: 'btn', onclick: swap }, '⇄ Spalten tauschen')),
+        h('p', { class: 'scan-hint' },
+          (res.germanFound ? '' : 'Ich war nicht sicher, welche Spalte Deutsch ist – tausche die Spalten, falls sie vertauscht sind. ') +
+          'Prüfe die Liste und verbessere, was falsch gelesen wurde.' +
+          (unsure ? ' Orange umrandete Zeilen sind unsicher.' : '')),
+        h('details', { class: 'pic' }, h('summary', null, 'Foto zum Vergleichen anzeigen'), photo),
+        h('div', { class: 'cols' }, h('span', null, langOf(deck)), h('span', null, 'Deutsch'), h('span')),
+        rows,
+        h('div', { class: 'review-foot' }, skipNote, addBtn));
+      drawRows();
+      window.scrollTo(0, 0);
+    }
   }
 
   /* ---------- Lernen ---------- */
