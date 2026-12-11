@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vokabox – Vokabeln mit Karteikarten</title>
+<meta name="description" content="Vokabellisten eintippen oder einfügen und mit digitalen Karteikarten abfragen.">
+<meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vokabox">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --bg: #f4efe6;
+  --ink: #1f2430;
+  --muted: #666a76;
+  --card: #fffdf8;
+  --line: #e2d9c8;
+  --field: #fffdf8;
+  --accent: #c8402a;
+  --on-accent: #fff;
+  --good: #197a5e;
+  --again: #b36a08;
+  --rule: rgba(60, 100, 170, .10);
+  --shadow: 0 1px 2px rgba(40, 30, 10, .08), 0 10px 28px rgba(40, 30, 10, .12);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181d;
+    --ink: #f1ede4;
+    --muted: #a0a3ad;
+    --card: #24272f;
+    --line: #363a45;
+    --field: #1d2026;
+    --accent: #f0694b;
+    --on-accent: #1a1210;
+    --good: #45c29b;
+    --again: #f0ab42;
+    --rule: rgba(150, 180, 240, .07);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .45);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 var(--sans);
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-view="study"] { overflow: hidden; overscroll-behavior: none; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right))
+           calc(28px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+}
+
+/* ---------- Buttons & Felder ---------- */
+.btn {
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-weight: 600;
+  min-height: 44px;
+  transition: transform .08s;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding-inline: 8px; }
+.btn.danger { color: var(--accent); background: transparent; }
+.btn.wide { width: 100%; }
+.field {
+  width: 100%;
+  min-width: 0;
+  border: 1.5px solid var(--line);
+  background: var(--field);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+.field::placeholder { color: var(--muted); opacity: .8; }
+label.lbl { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin: 0 0 4px 2px; }
+
+/* ---------- Start ---------- */
+.brand { display: flex; align-items: center; gap: 14px; margin: 10px 0 26px; }
+.brand-mark { position: relative; width: 46px; height: 46px; flex: none; }
+.brand-mark i {
+  position: absolute; inset: 7px 4px; border-radius: 6px;
+  background: var(--card); border: 1.5px solid var(--line);
+}
+.brand-mark i:first-child { transform: rotate(-12deg); background: var(--accent); border-color: var(--accent); }
+.brand-mark i:last-child { transform: rotate(7deg); border-top: 5px solid var(--accent); }
+.brand h1 { font: 700 2rem/1 var(--serif); margin: 0; letter-spacing: -.01em; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
+
+.deck {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 19px 14px 14px 16px;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 1px 2px rgba(40, 30, 10, .06);
+  position: relative; overflow: hidden;
+}
+.deck::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--accent); }
+.deck-info { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; }
+.deck-name { font: 700 1.15rem/1.25 var(--serif); overflow-wrap: anywhere; }
+.deck-meta { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+.empty { color: var(--muted); text-align: center; padding: 26px 10px; }
+
+/* ---------- Editor ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.section { margin-top: 22px; }
+.section h2 { font: 700 1.05rem/1.2 var(--serif); margin: 0 0 10px; }
+.add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.add-row .btn { grid-column: 1 / -1; }
+details.paste { border: 1.5px dashed var(--line); border-radius: 12px; padding: 4px 12px; margin-top: 12px; }
+details.paste summary { cursor: pointer; font-weight: 600; padding: 9px 0; }
+details.paste textarea { min-height: 130px; resize: vertical; font-family: var(--sans); }
+details.paste .hint { color: var(--muted); font-size: .85rem; margin: 0 0 8px; }
+details.paste .check { display: flex; align-items: center; gap: 8px; font-size: .9rem; margin: 8px 0 10px; }
+details.paste .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.msg { font-size: .88rem; color: var(--muted); margin: 8px 0 8px; min-height: 1.2em; }
+.rows { display: flex; flex-direction: column; gap: 6px; }
+.row { display: grid; grid-template-columns: 1fr 1fr 40px; gap: 6px; align-items: center; }
+.row .field { padding: 8px 10px; min-height: 40px; }
+.row .x { border: 0; background: none; color: var(--muted); font-size: 1.1rem; height: 40px; border-radius: 8px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr 40px; gap: 6px; font-size: .78rem; font-weight: 600; color: var(--muted); padding: 0 2px 4px; }
+.foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 26px; flex-wrap: wrap; }
+
+/* ---------- Lernen ---------- */
+.study {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  max-width: 560px; margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+           calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+.study .topbar { margin-bottom: 6px; }
+.prog { text-align: center; font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prog b { color: var(--ink); }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 8px 0 12px; }
+.bar-fill { height: 100%; width: 0; background: var(--good); border-radius: 3px; transition: width .3s; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--line); border-radius: 11px; padding: 3px; gap: 3px; }
+.seg button {
+  border: 0; background: transparent; border-radius: 9px; padding: 7px 6px; min-height: 36px;
+  font-size: .86rem; font-weight: 600; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+
+.stage {
+  flex: 1; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px 4px 10px;
+  perspective: 1200px;
+}
+.fc {
+  position: relative;
+  width: 100%; max-width: 400px;
+  height: 100%; max-height: 440px; min-height: 180px;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  cursor: grab;
+  border-radius: 18px;
+  transition: transform .25s ease-out;
+  animation: enter .22s ease-out;
+}
+.fc.dragging { transition: none; cursor: grabbing; }
+@keyframes enter { from { transform: scale(.94) translateY(8px); opacity: 0; } }
+.fc-inner {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .45s cubic-bezier(.3, .8, .3, 1);
+}
+.fc.flipped .fc-inner { transform: rotateY(180deg); }
+.face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 18px;
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow);
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 52px / 100% 2px no-repeat,
+    repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px) 0 54px / 100% 100% no-repeat,
+    var(--card);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.face.back { transform: rotateY(180deg); }
+.face-top {
+  height: 52px; flex: none; padding: 0 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.face-top span:last-child { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.word {
+  flex: 1; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px 22px 34px;
+  text-align: center;
+  font-family: var(--serif); font-weight: 700; line-height: 1.2;
+  overflow-wrap: anywhere; overflow: hidden;
+}
+.word.s1 { font-size: 2.5rem; }
+.word.s2 { font-size: 1.9rem; }
+.word.s3 { font-size: 1.45rem; }
+.word.s4 { font-size: 1.15rem; font-weight: 600; }
+.stamp {
+  position: absolute; top: 66px; z-index: 2; pointer-events: none; opacity: 0;
+  border: 3px solid; border-radius: 8px; padding: 3px 10px;
+  font-weight: 800; font-size: 1rem; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--card);
+}
+.stamp.good { right: 16px; color: var(--good); transform: rotate(8deg); }
+.stamp.again { left: 16px; color: var(--again); transform: rotate(-8deg); }
+
+.tip { text-align: center; color: var(--muted); font-size: .82rem; margin: 0 0 10px; }
+.actions { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 8px; }
+.actions .btn { padding-inline: 6px; white-space: nowrap; }
+.actions .good { color: var(--good); border-color: var(--good); }
+.actions .again { color: var(--again); border-color: var(--again); }
+.actions .undo { padding: 0; font-size: 1.2rem; color: var(--muted); }
+
+.done { text-align: center; max-width: 340px; }
+.done .tick {
+  width: 76px; height: 76px; margin: 0 auto 16px; border-radius: 50%;
+  background: var(--good); color: var(--card);
+  display: grid; place-items: center; font-size: 2.4rem; font-weight: 700;
+  animation: pop .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+.done h2 { font: 700 1.7rem/1.15 var(--serif); margin: 0 0 8px; }
+.done p { color: var(--muted); margin: 0 0 22px; }
+.done .btn { margin-bottom: 8px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--ink); color: var(--bg);
+  padding: 9px 16px; border-radius: 999px; font-size: .9rem; font-weight: 600;
+  transition: opacity .2s, transform .2s; z-index: 10; max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 370px) {
+  .seg button { font-size: .76rem; padding-inline: 2px; }
+  .actions .btn { font-size: .92rem; }
+  .tip { font-size: .76rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc, .fc-inner, .bar-fill, .done .tick { animation: none; transition-duration: .01s; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'vokabox.v1';
+  var app = document.getElementById('app');
+  var keyHandler = null;
+
+  /* ---------- Hilfen ---------- */
+  function h(tag, attrs) {
+    var e = document.createElement(tag), k, v, i;
+    for (k in attrs || {}) {
+      v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else if (k in e) e[k] = v;
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    var kids = Array.prototype.slice.call(arguments, 2);
+    kids = [].concat.apply([], kids);
+    for (i = 0; i < kids.length; i++) {
+      if (kids[i] == null || kids[i] === false) continue;
+      e.appendChild(kids[i].nodeType ? kids[i] : document.createTextNode(String(kids[i])));
+    }
+    return e;
+  }
+  function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var toastTimer;
+  function toast(text) {
+    var t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- Daten ---------- */
+  function demoDeck() {
+    var words = [
+      ['hola', 'hallo'], ['gracias', 'danke'], ['la casa', 'das Haus'], ['el libro', 'das Buch'],
+      ['el agua', 'das Wasser'], ['el amigo', 'der Freund'], ['comer', 'essen'],
+      ['hablar', 'sprechen'], ['hoy', 'heute'], ['mañana', 'morgen']
+    ];
+    return {
+      id: uid(), name: 'Beispiel: Erste Wörter', lang: 'Spanisch',
+      cards: words.map(function (w) { return { id: uid(), f: w[0], d: w[1] }; })
+    };
+  }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.decks)) return s;
+    } catch (e) {}
+    return { dir: 'f2d', decks: [demoDeck()] };
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { toast('Speichern nicht möglich'); }
+  }
+  var state = load();
+  function findDeck(id) {
+    for (var i = 0; i < state.decks.length; i++) if (state.decks[i].id === id) return state.decks[i];
+    return null;
+  }
+  function langOf(deck) { return (deck.lang || '').trim() || 'Fremdsprache'; }
+  function nameOf(deck) { return (deck.name || '').trim() || 'Unbenannte Liste'; }
+  function validCards(deck) {
+    return deck.cards.filter(function (c) { return c.f.trim() && c.d.trim(); });
+  }
+
+  /* ---------- Navigation ---------- */
+  function go(view, id) {
+    history.pushState({ view: view, id: id }, '');
+    render({ view: view, id: id });
+  }
+  function back() {
+    if (history.state) history.back(); else render({ view: 'home' });
+  }
+  window.addEventListener('popstate', function (e) { render(e.state || { view: 'home' }); });
+
+  function render(r) {
+    keyHandler = null;
+    app.replaceChildren();
+    window.scrollTo(0, 0);
+    var deck = r.id ? findDeck(r.id) : null;
+    if (r.view === 'edit' && deck) { document.body.dataset.view = 'edit'; viewEdit(deck); }
+    else if (r.view === 'study' && deck && validCards(deck).length) { document.body.dataset.view = 'study'; viewStudy(deck); }
+    else { document.body.dataset.view = 'home'; viewHome(); }
+  }
+
+  /* ---------- Start: Listenübersicht ---------- */
+  function viewHome() {
+    // leere, unbenannte Listen aufräumen
+    var before = state.decks.length;
+    state.decks = state.decks.filter(function (d) { return (d.name || '').trim() || d.cards.length; });
+    if (state.decks.length !== before) save();
+
+    app.appendChild(h('header', { class: 'brand' },
+      h('div', { class: 'brand-mark', 'aria-hidden': 'true' }, h('i'), h('i')),
+      h('div', null, h('h1', null, 'Vokabox'), h('p', null, 'Vokabeln lernen mit Karteikarten'))
+    ));
+
+    if (!state.decks.length) {
+      app.appendChild(h('p', { class: 'empty' }, 'Noch keine Liste. Leg deine erste Vokabelliste an.'));
+    }
+    state.decks.forEach(function (deck) {
+      var n = validCards(deck).length;
+      app.appendChild(h('article', { class: 'deck' },
+        h('button', { class: 'deck-info', 'aria-label': nameOf(deck) + ' bearbeiten', onclick: function () { go('edit', deck.id); } },
+          h('div', { class: 'deck-name' }, nameOf(deck)),
+          h('div', { class: 'deck-meta' }, n + (n === 1 ? ' Karte' : ' Karten') + ' · ' + langOf(deck) + ' · bearbeiten')
+        ),
+        h('button', { class: 'btn primary', disabled: !n, onclick: function () { go('study', deck.id); } }, 'Lernen')
+      ));
+    });
+    app.appendChild(h('button', {
+      class: 'btn wide', style: 'margin-top:6px',
+      onclick: function () {
+        var d = { id: uid(), name: '', lang: 'Spanisch', cards: [] };
+        state.decks.push(d); save(); go('edit', d.id);
+      }
+    }, '+ Neue Liste'));
+  }
+
+  /* ---------- Editor ---------- */
+  function parseLines(text, germanFirst) {
+    var ok = [], bad = [];
+    text.split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) return;
+      var m = line.match(/^(.+?)\t+(.+)$/) ||
+              line.match(/^(.+?)\s*=\s*(.+)$/) ||
+              line.match(/^(.+?)\s*;\s*(.+)$/) ||
+              line.match(/^(.+?)\s*\|\s*(.+)$/) ||
+              line.match(/^(.+?)\s+[–—-]\s+(.+)$/) ||
+              line.match(/^(.+?)\s*:\s+(.+)$/) ||
+              line.match(/^(.+?)\s{2,}(.+)$/);
+      if (m && m[1].trim() && m[2].trim()) {
+        var a = m[1].trim(), b = m[2].trim();
+        ok.push(germanFirst ? { id: uid(), f: b, d: a } : { id: uid(), f: a, d: b });
+      } else bad.push(line);
+    });
+    return { ok: ok, bad: bad };
+  }
+
+  function viewEdit(deck) {
+    var learnBtn = h('button', { class: 'btn primary', onclick: function () { go('study', deck.id); } }, 'Lernen');
+    var count = h('span');
+    var rows = h('div', { class: 'rows' });
+    var cols = h('div', { class: 'cols' }, h('span'), h('span', null, 'Deutsch'), h('span'));
+    var none = h('p', { class: 'empty' }, 'Noch keine Karten in dieser Liste.');
+
+    function refreshMeta() {
+      var n = validCards(deck).length;
+      count.textContent = ' (' + deck.cards.length + ')';
+      learnBtn.disabled = !n;
+      cols.firstChild.textContent = langOf(deck);
+      cols.hidden = !deck.cards.length;
+      none.hidden = !!deck.cards.length;
+      inF.placeholder = langOf(deck);
+    }
+    function rowFor(card) {
+      var row = h('div', { class: 'row' },
+        h('input', { class: 'field', value: card.f, 'aria-label': 'Fremdwort', autocapitalize: 'off',
+          oninput: function (e) { card.f = e.target.value; save(); refreshMeta(); } }),
+        h('input', { class: 'field', value: card.d, 'aria-label': 'Deutsch', autocapitalize: 'off',
+          oninput: function (e) { card.d = e.target.value; save(); refreshMeta(); } }),
+        h('button', { class: 'x', 'aria-label': 'Karte löschen', title: 'Karte löschen',
+          onclick: function () {
+            deck.cards.splice(deck.cards.indexOf(card), 1);
+            save(); row.remove(); refreshMeta();
+          } }, '✕')
+      );
+      return row;
+    }
+    function addCards(list) {
+      list.forEach(function (c) { deck.cards.push(c); rows.appendChild(rowFor(c)); });
+      save(); refreshMeta();
+    }
+
+    var inF = h('input', { class: 'field', 'aria-label': 'Fremdwort', autocapitalize: 'off', enterKeyHint: 'next' });
+    var inD = h('input', { class: 'field', placeholder: 'Deutsch', 'aria-label': 'Deutsch', autocapitalize: 'off', enterKeyHint: 'done' });
+    function addOne() {
+      var f = inF.value.trim(), d = inD.value.trim();
+      if (!f || !d) { (f ? inD : inF).focus(); return; }
+      addCards([{ id: uid(), f: f, d: d }]);
+      inF.value = ''; inD.value = ''; inF.focus();
+    }
+    inF.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inD.focus(); } });
+    inD.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addOne(); } });
+
+    var area = h('textarea', { class: 'field', placeholder: 'la casa = das Haus\nel libro = das Buch\ncomer = essen', autocapitalize: 'off', spellcheck: false });
+    var germanFirst = h('input', { type: 'checkbox' });
+    var msg = h('p', { class: 'msg', role: 'status' });
+    function importArea() {
+      var res = parseLines(area.value, germanFirst.checked);
+      if (!res.ok.length && !res.bad.length) { msg.textContent = 'Füge zuerst ein paar Zeilen ein.'; return; }
+      addCards(res.ok);
+      area.value = res.bad.join('\n');
+      msg.textContent = res.ok.length + (res.ok.length === 1 ? ' Karte' : ' Karten') + ' hinzugefügt' +
+        (res.bad.length ? ' · ' + res.bad.length + (res.bad.length === 1 ? ' Zeile' : ' Zeilen') +
+          ' ohne Trennzeichen – oben stehen gelassen.' : '.');
+    }
+    function copyAll() {
+      var text = deck.cards.map(function (c) { return c.f + ' = ' + c.d; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          function () { toast('Liste kopiert'); },
+          function () { toast('Kopieren nicht möglich'); });
+      } else toast('Kopieren nicht möglich');
+    }
+
+    app.appendChild(h('div', { class: 'topbar' },
+      h('button', { class: 'btn ghost', onclick: back }, '‹ Listen'),
+      learnBtn
+    ));
+    app.appendChild(h('div', { class: 'grid2' },
+      h('div', null,
+        h('label', { class: 'lbl', htmlFor: 'deck-name' }, 'Name der Liste'),
+        h('input', { class: 'field', id: 'deck-name', value: deck.name, placeholder: 'z. B. Unidad 3',
+          oninput: function (e) { deck.name = e.target.value; save(); } })),
+      h('div', null,
+        h('label', { class: 'lbl', htmlFor: 'deck-lang' }, 'Fremdsprache'),
+        h('input', { class: 'field', id: 'deck-lang', value: deck.lang, placeholder: 'Spanisch',
+          oninput: function (e) { deck.lang = e.target.value; save(); refreshMeta(); } }))
+    ));
+
+    app.appendChild(h('section', { class: 'section' },
+      h('h2', null, 'Vokabel hinzufügen'),
+      h('div', { class: 'add-row' }, inF, inD,
+        h('button', { class: 'btn', onclick: addOne }, 'Hinzufügen')),
+      h('details', { class: 'paste' },
+        h('summary', null, 'Ganze Liste einfügen'),
+        h('p', { class: 'hint' }, 'Eine Vokabel pro Zeile, zum Beispiel „la casa = das Haus“. Statt = geht auch ein Semikolon, ein Tab oder ein Bindestrich mit Leerzeichen davor und danach.'),
+        area,
+        h('label', { class: 'check' }, germanFirst, 'In meinen Zeilen steht Deutsch zuerst'),
+        h('button', { class: 'btn wide', onclick: importArea }, 'Zeilen übernehmen'),
+        msg)
+    ));
+
+    app.appendChild(h('section', { class: 'section' },
+      h('h2', null, 'Karten', count), cols, rows, none));
+    deck.cards.forEach(function (c) { rows.appendChild(rowFor(c)); });
+
+    app.appendChild(h('div', { class: 'foot' },
+      h('button', { class: 'btn', onclick: copyAll }, 'Als Text kopieren'),
+      h('button', { class: 'btn danger', onclick: function () {
+        if (!confirm('Liste „' + nameOf(deck) + '“ mit allen Karten löschen?')) return;
+        state.decks.splice(state.decks.indexOf(deck), 1); save(); back();
+      } }, 'Liste löschen')
+    ));
+    refreshMeta();
+  }
+
+  /* ---------- Lernen ---------- */
+  function viewStudy(deck) {
+    var cards = validCards(deck), byId = {};
+    cards.forEach(function (c) { byId[c.id] = c; });
+    var S, busy = false, current = null;
+
+    var progText = h('div', { class: 'prog' });
+    var barFill = h('div', { class: 'bar-fill' });
+    var stage = h('div', { class: 'stage' });
+    var live = h('div', { 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)' });
+
+    var bF2D = h('button', { onclick: function () { setDir('f2d'); } }, langOf(deck) + ' → Deutsch');
+    var bD2F = h('button', { onclick: function () { setDir('d2f'); } }, 'Deutsch → ' + langOf(deck));
+    var seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Abfragerichtung' }, bF2D, bD2F);
+
+    var undoBtn = h('button', { class: 'btn undo', 'aria-label': 'Letzte Karte zurückholen', title: 'Rückgängig', onclick: undo }, '↶');
+    var actions = h('div', { class: 'actions' },
+      h('button', { class: 'btn good', onclick: function () { grade(true); } }, '← Kann ich'),
+      undoBtn,
+      h('button', { class: 'btn again', onclick: function () { grade(false); } }, 'Noch nicht →'));
+    var tip = h('p', { class: 'tip' }, 'Tippen: umdrehen · ← kann ich · → noch nicht');
+
+    app.appendChild(h('div', { class: 'study' },
+      h('div', { class: 'topbar' },
+        h('button', { class: 'btn ghost', onclick: back }, '✕ Abbrechen'),
+        h('button', { class: 'btn ghost', onclick: function () {
+          if (S.hist.length && S.queue.length && !confirm('Von vorn anfangen? Der bisherige Stand geht verloren.')) return;
+          start();
+        } }, '↺ Neu starten')),
+      progText, h('div', { class: 'bar' }, barFill), seg, stage, tip, actions, live));
+
+    function setDir(d) {
+      state.dir = d; save();
+      draw();
+    }
+    function start() {
+      S = { queue: shuffle(cards.map(function (c) { return c.id; })), known: 0, again: 0, hist: [] };
+      draw();
+    }
+    function draw() {
+      busy = false;
+      var total = cards.length;
+      progText.replaceChildren(h('b', null, S.known + ' von ' + total), ' gekonnt' + (S.queue.length ? ' · noch ' + S.queue.length : ''));
+      barFill.style.width = (100 * S.known / total) + '%';
+      bF2D.setAttribute('aria-pressed', state.dir !== 'd2f');
+      bD2F.setAttribute('aria-pressed', state.dir === 'd2f');
+      undoBtn.disabled = !S.hist.length;
+      var done = !S.queue.length;
+      seg.hidden = tip.hidden = actions.hidden = done;
+      if (done) { current = null; stage.replaceChildren(doneView()); return; }
+      current = makeCard(byId[S.queue[0]]);
+      stage.replaceChildren(current.el);
+    }
+    function sizeClass(t) {
+      var n = t.length;
+      return n <= 14 ? 's1' : n <= 30 ? 's2' : n <= 70 ? 's3' : 's4';
+    }
+    function face(cls, label, text, side) {
+      return h('div', { class: 'face ' + cls },
+        h('div', { class: 'face-top' }, h('span', null, label), h('span', null, side)),
+        h('div', { class: 'word ' + sizeClass(text) }, text));
+    }
+    function makeCard(card) {
+      var d2f = state.dir === 'd2f';
+      var q = d2f ? card.d : card.f, a = d2f ? card.f : card.d;
+      var qLang = d2f ? 'Deutsch' : langOf(deck), aLang = d2f ? langOf(deck) : 'Deutsch';
+      var sGood = h('div', { class: 'stamp good' }, 'Kann ich');
+      var sAgain = h('div', { class: 'stamp again' }, 'Noch nicht');
+      var el = h('div', { class: 'fc', tabIndex: 0, role: 'button', 'aria-label': 'Karte: ' + q + '. Tippen zum Umdrehen.' },
+        h('div', { class: 'fc-inner' }, face('front', qLang, q, 'Frage'), face('back', aLang, a, 'Antwort')),
+        sGood, sAgain);
+      var drag = null;
+
+      function limit() { return Math.min(110, el.offsetWidth * 0.28); }
+      function move(dx) {
+        el.style.transform = dx ? 'translateX(' + dx + 'px) rotate(' + (dx / 22) + 'deg)' : '';
+        var p = Math.min(1, Math.abs(dx) / limit());
+        sGood.style.opacity = dx < 0 ? p : 0;
+        sAgain.style.opacity = dx > 0 ? p : 0;
+      }
+      function flip() {
+        var on = el.classList.toggle('flipped');
+        live.textContent = on ? 'Antwort: ' + a : 'Frage: ' + q;
+      }
+      function fly(known, then) {
+        el.classList.remove('dragging');
+        el.style.transition = 'transform .24s ease-in, opacity .24s ease-in';
+        (known ? sGood : sAgain).style.opacity = 1;
+        el.style.transform = 'translateX(' + (known ? -1 : 1) * (window.innerWidth * 0.9 + 200) + 'px) rotate(' + (known ? -22 : 22) + 'deg)';
+        el.style.opacity = 0;
+        setTimeout(then, 230);
+      }
+      el.addEventListener('pointerdown', function (e) {
+        if (busy || e.button > 0) return;
+        drag = { id: e.pointerId, x: e.clientX, dx: 0, moved: false };
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        el.classList.add('dragging');
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag.dx = e.clientX - drag.x;
+        if (Math.abs(drag.dx) > 8) drag.moved = true;
+        if (drag.moved) move(drag.dx);
+      });
+      el.addEventListener('pointerup', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var d = drag; drag = null;
+        el.classList.remove('dragging');
+        if (!d.moved) { flip(); return; }
+        if (Math.abs(d.dx) >= limit()) grade(d.dx < 0);
+        else move(0);
+      });
+      el.addEventListener('pointercancel', function () {
+        drag = null; el.classList.remove('dragging'); move(0);
+      });
+      return { el: el, flip: flip, fly: fly };
+    }
+    function grade(known) {
+      if (busy || !current || !S.queue.length) return;
+      busy = true;
+      current.fly(known, function () {
+        S.hist.push({ queue: S.queue.slice(), known: S.known, again: S.again });
+        var id = S.queue.shift();
+        if (known) S.known++;
+        else { S.again++; S.queue.push(id); }
+        draw();
+      });
+    }
+    function undo() {
+      if (busy || !S.hist.length) return;
+      var p = S.hist.pop();
+      S.queue = p.queue; S.known = p.known; S.again = p.again;
+      draw();
+    }
+    function doneView() {
+      var n = cards.length;
+      var line = S.again === 0
+        ? (n === 1 ? 'Die Karte saß auf Anhieb.' : 'Alle ' + n + ' Karten auf Anhieb gewusst.')
+        : (n === 1 ? 'Die Karte sitzt jetzt.' : 'Alle ' + n + ' Karten sitzen jetzt.') +
+          ' ' + S.again + '-mal hieß es unterwegs „noch nicht“.';
+      live.textContent = 'Geschafft. ' + line;
+      return h('div', { class: 'done' },
+        h('div', { class: 'tick', 'aria-hidden': 'true' }, '✓'),
+        h('h2', null, '¡Muy bien!'),
+        h('p', null, line),
+        h('button', { class: 'btn primary wide', onclick: start }, 'Nochmal lernen'),
+        h('button', { class: 'btn wide', onclick: back }, 'Zurück'));
+    }
+
+    keyHandler = function (e) {
+      if (!current || e.metaKey || e.ctrlKey || e.altKey) return;
+      var onBtn = e.target.closest && e.target.closest('button');
+      if (e.key === ' ' || e.key === 'Enter') { if (onBtn) return; e.preventDefault(); if (!busy) current.flip(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); grade(true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); grade(false); }
+      else if (e.key === 'Backspace') { e.preventDefault(); undo(); }
+    };
+    start();
+  }
+
+  document.addEventListener('keydown', function (e) { if (keyHandler) keyHandler(e); });
+
+  history.replaceState(null, '');
+  render({ view: 'home' });
+})();
+</script>
+</body>
+</html>
