@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vokabox – Vokabeln mit Karteikarten</title>
-<meta name="description" content="Vokabellisten eintippen oder einfügen und mit digitalen Karteikarten abfragen.">
+<meta name="vokabox-build" content="3.0 · 45f9d6">
+<meta name="description" content="Vokabeln und Grammatik üben: Listen eintippen oder aus dem Buch scannen und mit Karteikarten abfragen.">
 <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -268,9 +269,7 @@ details.paste .check input { width: 18px; height: 18px; accent-color: var(--acce
 .scan-note { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
 .scan-err { text-align: left; }
 .scan-err ul { color: var(--muted); padding-left: 20px; margin: 8px 0 18px; }
-.photo { border: 1.5px solid var(--line); border-radius: 12px; overflow: auto; max-height: 55vh; margin: 0 0 10px; background: var(--card); }
-.photo canvas { display: block; width: 100%; height: auto; cursor: zoom-in; }
-.photo.zoom canvas { width: 260%; cursor: zoom-out; }
+.photo { border: 1.5px solid var(--line); border-radius: 12px; overflow: auto; max-height: 46vh; margin: 0 0 10px; background: var(--card); }
 details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: var(--muted); }
 .review-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; }
 .review-head h2 { font: 700 1.2rem/1.2 var(--serif); margin: 0; }
@@ -282,6 +281,72 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
 }
 .review-foot .scan-note { margin: 0 0 8px; text-align: center; }
 
+/* ---------- Tabs, Sicherung ---------- */
+.tabs { margin: -8px 0 18px; }
+.seg.tabs button { min-height: 42px; font-size: .95rem; }
+.backup { margin-top: 34px; border-top: 1.5px solid var(--line); padding-top: 18px; }
+
+/* ---------- Grammatik ---------- */
+.word-sub { font: 500 1rem/1.3 var(--sans); color: var(--muted); margin-top: 10px; }
+.ending { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
+.gitem { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 8px 12px 12px; margin-bottom: 10px; }
+.gitem-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
+.gitem-head .x { border: 0; background: none; color: var(--muted); font-size: 1.1rem; width: 40px; height: 40px; flex: none; border-radius: 8px; }
+.gitem-de { color: var(--muted); }
+.grow { display: grid; grid-template-columns: 104px 1fr; gap: 8px; align-items: center; margin-top: 5px; }
+.gpron { font-weight: 600; font-size: .92rem; line-height: 1.15; }
+.gpron small { display: block; font-weight: 400; color: var(--muted); font-size: .76rem; }
+.grow .field { padding: 7px 10px; min-height: 38px; }
+.tpl { display: flex; flex-direction: column; gap: 8px; }
+.tpl .btn { text-align: left; font-weight: 500; }
+select.field { appearance: auto; }
+
+/* Antwort eintippen */
+.stage.typed-stage { align-items: flex-start; padding-top: 12px; perspective: none; }
+.typed { width: 100%; max-width: 400px; margin: 0 auto; }
+.typed-card { border: 1.5px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); padding-bottom: 18px; text-align: center; overflow: hidden; }
+.typed-card .face-top { border-bottom: 2px solid var(--accent); height: 44px; }
+.typed-q { font: 700 2rem/1.2 var(--serif); padding: 18px 16px 0; overflow-wrap: anywhere; }
+.typed-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+.typed.right .typed-in { border-color: var(--good); }
+.typed.wrong .typed-in { border-color: var(--again); }
+.typed-fb { min-height: 1.6em; margin-top: 10px; text-align: center; }
+.typed.right .typed-fb { color: var(--good); }
+.chars { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chars .btn { min-height: 38px; min-width: 38px; padding: 4px 8px; font-weight: 500; }
+
+/* ---------- Foto zuschneiden und Rahmen im Foto ---------- */
+.scan-title { font: 700 1.2rem/1.2 var(--serif); margin: 4px 0 6px; }
+.crop { position: relative; overflow: hidden; margin: 0 auto; border-radius: 10px; border: 1.5px solid var(--line); line-height: 0; user-select: none; -webkit-user-select: none; }
+.crop-img { display: block; width: 100%; height: auto; }
+.crop-rect { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); touch-action: none; cursor: move; }
+.crop-h { position: absolute; width: 36px; height: 36px; touch-action: none; }
+.crop-h::after { content: ""; position: absolute; inset: 11px; background: #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .5); }
+.crop-tl { left: -18px; top: -18px; cursor: nwse-resize; }
+.crop-tr { right: -18px; top: -18px; cursor: nesw-resize; }
+.crop-bl { left: -18px; bottom: -18px; cursor: nesw-resize; }
+.crop-br { right: -18px; bottom: -18px; cursor: nwse-resize; }
+.crop-t, .crop-b { left: 50%; margin-left: -18px; cursor: ns-resize; }
+.crop-t { top: -18px; } .crop-b { bottom: -18px; }
+.crop-l, .crop-r { top: 50%; margin-top: -18px; cursor: ew-resize; }
+.crop-l { left: -18px; } .crop-r { right: -18px; }
+.crop-actions { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 12px; }
+.photo-in { position: relative; width: 100%; line-height: 0; cursor: zoom-in; }
+.photo.zoom .photo-in { width: 260%; cursor: zoom-out; }
+.photo canvas { display: block; width: 100%; height: auto; }
+.boxes { position: absolute; inset: 0; width: 100%; height: 100%; }
+.boxes rect { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; pointer-events: all; cursor: pointer; }
+.boxes .bf, .key.bf { stroke: #e0452b; border-color: #e0452b; }
+.boxes .bd, .key.bd { stroke: #1f9d78; border-color: #1f9d78; }
+.boxes rect.on { stroke-width: 4.5; fill: rgba(255, 220, 60, .3); }
+.key { font-weight: 700; padding: 0 5px; border: 2px solid; border-radius: 5px; white-space: nowrap; color: var(--ink); }
+
+
+  /* Update-Hinweis und Versionsangabe */
+  .update { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0 0 14px; border: 1.5px solid var(--accent); border-radius: 14px; background: var(--card); font-size: 15px; line-height: 1.35; }
+  .update span { flex: 1; }
+  .update .btn { flex: none; }
+  .version { margin: 22px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
 @media (max-width: 370px) {
   .seg button { font-size: .76rem; padding-inline: 2px; }
   .actions .btn { font-size: .92rem; }
@@ -300,7 +365,7 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
 (function () {
   'use strict';
 
-  var KEY = 'vokabox.v1';
+  var KEY = 'vokabox.v1';   // nicht ändern: unter diesem Namen liegen die Listen der Nutzer im Browser
   var app = document.getElementById('app');
   var keyHandler = null;
 
@@ -323,6 +388,11 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
     }
     return e;
   }
+  function svg(tag, attrs) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+    return e;
+  }
   function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
@@ -330,13 +400,14 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
     }
     return a;
   }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   var toastTimer;
   function toast(text) {
     var t = document.getElementById('toast');
     t.textContent = text;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
 
   /* ---------- Daten ---------- */
@@ -351,22 +422,58 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
       cards: words.map(function (w) { return { id: uid(), f: w[0], d: w[1] }; })
     };
   }
-  function load() {
-    try {
-      var s = JSON.parse(localStorage.getItem(KEY));
-      if (s && Array.isArray(s.decks)) return s;
-    } catch (e) {}
-    return { dir: 'f2d', decks: [demoDeck()] };
+  function str(v) { return typeof v === 'string' ? v : (v == null ? '' : String(v)); }
+  // Bringt eine Vokabelliste in die erwartete Form (auch für alte Stände und eingespielte Sicherungen)
+  function cleanDeck(d) {
+    if (!d || typeof d !== 'object') return null;
+    return {
+      id: str(d.id) || uid(), name: str(d.name), lang: str(d.lang),
+      cards: (Array.isArray(d.cards) ? d.cards : []).filter(function (c) { return c && typeof c === 'object'; })
+        .map(function (c) { return { id: str(c.id) || uid(), f: str(c.f), d: str(c.d) }; })
+    };
   }
+  function cleanGrammar(g) {
+    if (!g || typeof g !== 'object') return null;
+    return {
+      id: str(g.id) || uid(), name: str(g.name), lang: str(g.lang),
+      items: (Array.isArray(g.items) ? g.items : []).filter(function (it) { return it && typeof it === 'object'; })
+        .map(function (it) {
+          var forms = [];
+          for (var i = 0; i < 6; i++) forms.push(str(Array.isArray(it.forms) ? it.forms[i] : ''));
+          return { id: str(it.id) || uid(), verb: str(it.verb), de: str(it.de), tense: str(it.tense), forms: forms };
+        })
+    };
+  }
+  function load() {
+    var raw = null, s = null;
+    try { raw = localStorage.getItem(KEY) || localStorage.getItem('voltea.v1'); } catch (e) {}
+    if (raw) {
+      try { s = JSON.parse(raw); }
+      catch (e) { try { localStorage.setItem(KEY + '.defekt', raw); } catch (e2) {} }
+    }
+    if (!s || typeof s !== 'object' || !Array.isArray(s.decks)) s = { dir: 'f2d', decks: raw ? [] : [demoDeck()] };
+    s.decks = s.decks.map(cleanDeck).filter(Boolean);
+    s.grammar = (Array.isArray(s.grammar) ? s.grammar : []).map(cleanGrammar).filter(Boolean);
+    if (s.tab !== 'grammar') s.tab = 'vocab';
+    return s;
+  }
+  var askedPersist = false;
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch (e) { toast('Speichern nicht möglich'); }
+    // den Browser bitten, die Daten dieser Seite nicht von sich aus zu löschen
+    if (!askedPersist && navigator.storage && navigator.storage.persist) {
+      askedPersist = true;
+      try { navigator.storage.persist().catch(function () {}); } catch (e) {}
+    }
   }
   var state = load();
-  function findDeck(id) {
-    for (var i = 0; i < state.decks.length; i++) if (state.decks[i].id === id) return state.decks[i];
+  function findIn(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
+  function findDeck(id) { return findIn(state.decks, id); }
+  function findGrammar(id) { return findIn(state.grammar, id); }
   function langOf(deck) { return (deck.lang || '').trim() || 'Fremdsprache'; }
   function nameOf(deck) { return (deck.name || '').trim() || 'Unbenannte Liste'; }
   function validCards(deck) {
@@ -383,50 +490,184 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
   }
   window.addEventListener('popstate', function (e) { render(e.state || { view: 'home' }); });
 
+  var route = { view: 'home' };
   function render(r) {
+    route = r;
     keyHandler = null;
     stopOcr();
     app.replaceChildren();
     window.scrollTo(0, 0);
-    var deck = r.id ? findDeck(r.id) : null;
-    if (r.view === 'scan' && deck && pendingScan) { document.body.dataset.view = 'scan'; viewScan(deck); }
-    else if ((r.view === 'edit' || r.view === 'scan') && deck) { document.body.dataset.view = 'edit'; viewEdit(deck); }
-    else if (r.view === 'study' && deck && validCards(deck).length) { document.body.dataset.view = 'study'; viewStudy(deck); }
-    else { document.body.dataset.view = 'home'; viewHome(); }
+    var deck = r.id ? findDeck(r.id) : null, gl = r.id ? findGrammar(r.id) : null;
+    function show(name, fn, arg) { document.body.dataset.view = name; fn(arg); }
+    if (r.view === 'scan' && deck && pendingScan) show('scan', viewScan, deck);
+    else if ((r.view === 'edit' || r.view === 'scan') && deck) show('edit', viewEdit, deck);
+    else if (r.view === 'study' && deck && validCards(deck).length) show('study', viewStudy, deck);
+    else if (r.view === 'gedit' && gl) show('edit', viewGEdit, gl);
+    else if (r.view === 'gstudy' && gl && grammarCards(gl).length) show('study', viewGStudy, gl);
+    else show('home', viewHome);
   }
 
-  /* ---------- Start: Listenübersicht ---------- */
+  /* ---------- Sicherung: alle Listen als Datei ---------- */
+  function backupFile() {
+    var data = { app: 'vokabox', version: 1, exported: new Date().toISOString(), decks: state.decks, grammar: state.grammar };
+    var name = 'vokabox-sicherung-' + new Date().toISOString().slice(0, 10) + '.json';
+    return { name: name, text: JSON.stringify(data, null, 1) };
+  }
+  function markBackup() { state.lastBackup = Date.now(); save(); }
+  function downloadBackup() {
+    var f = backupFile();
+    var url = URL.createObjectURL(new Blob([f.text], { type: 'application/json' }));
+    var a = h('a', { href: url, download: f.name, style: 'display:none' });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+    markBackup();
+    toast('Sicherung gespeichert: ' + f.name);
+    render(route);
+  }
+  function shareFile() {
+    try {
+      var f = backupFile();
+      var file = new File([f.text], f.name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) return file;
+    } catch (e) {}
+    return null;
+  }
+  function shareBackup() {
+    var file = shareFile();
+    if (!file) return;
+    navigator.share({ files: [file], title: 'Vokabox-Sicherung' }).then(function () { markBackup(); render(route); }, function () {});
+  }
+  function restoreBackup(file) {
+    var reader = new FileReader();
+    reader.onerror = function () { toast('Die Datei konnte nicht gelesen werden'); };
+    reader.onload = function () {
+      var data = null;
+      try { data = JSON.parse(reader.result); } catch (e) {}
+      var decks = data && Array.isArray(data.decks) ? data.decks.map(cleanDeck).filter(Boolean) : null;
+      var grammar = data && Array.isArray(data.grammar) ? data.grammar.map(cleanGrammar).filter(Boolean) : [];
+      if (!decks) { toast('Das ist keine Vokabox-Sicherung'); return; }
+      if (!decks.length && !grammar.length) { toast('Die Sicherung enthält keine Listen'); return; }
+      var msg = 'Sicherung einspielen?\n\n' + plural(decks.length, 'Vokabelliste', 'Vokabellisten') + ' und ' +
+        plural(grammar.length, 'Grammatikliste', 'Grammatiklisten') + '.\n\n' +
+        'Deine jetzigen Listen bleiben erhalten. Listen, die es hier schon gibt, werden auf den Stand der Sicherung gebracht.';
+      if (!confirm(msg)) return;
+      function merge(target, incoming) {
+        incoming.forEach(function (item) {
+          var old = findIn(target, item.id);
+          if (old) target[target.indexOf(old)] = item; else target.push(item);
+        });
+      }
+      merge(state.decks, decks); merge(state.grammar, grammar);
+      save();
+      toast('Sicherung eingespielt');
+      render({ view: 'home' });
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------- Update: die App holt sich neue Versionen selbst, das Symbol muss dafür nie gelöscht werden ---------- */
+  var BUILD = '3.0 · 45f9d6', updateReady = false, lastCheck = 0;
+  function checkUpdate() {
+    if (updateReady || !/^https?:$/.test(location.protocol) || Date.now() - lastCheck < 60000) return;
+    lastCheck = Date.now();
+    fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) {
+        var m = /<meta name="vokabox-build" content="([^"]+)"/.exec(t);
+        if (!m || m[1] === BUILD) return;
+        updateReady = true;
+        if (document.body.dataset.view === 'home') render({ view: 'home' });
+      })
+      .catch(function () {});
+  }
+  function applyUpdate() {
+    save();
+    // frische Kopie in den Zwischenspeicher holen, dann neu laden
+    var done = function () { location.reload(); };
+    fetch(location.href, { cache: 'reload' }).then(done, done);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+  setTimeout(checkUpdate, 1500);
+
+  /* ---------- Start: Listenübersicht mit den Tabs Vokabeln und Grammatik ---------- */
   function viewHome() {
     // leere, unbenannte Listen aufräumen
-    var before = state.decks.length;
+    var n0 = state.decks.length + state.grammar.length;
     state.decks = state.decks.filter(function (d) { return (d.name || '').trim() || d.cards.length; });
-    if (state.decks.length !== before) save();
+    state.grammar = state.grammar.filter(function (g) { return (g.name || '').trim() || g.items.length; });
+    if (state.decks.length + state.grammar.length !== n0) save();
+    var grammarTab = state.tab === 'grammar';
 
     app.appendChild(h('header', { class: 'brand' },
       h('div', { class: 'brand-mark', 'aria-hidden': 'true' }, h('i'), h('i')),
-      h('div', null, h('h1', null, 'Vokabox'), h('p', null, 'Vokabeln lernen mit Karteikarten'))
+      h('div', null, h('h1', null, 'Vokabox'), h('p', null, 'Vokabeln und Grammatik üben'))
     ));
 
-    if (!state.decks.length) {
-      app.appendChild(h('p', { class: 'empty' }, 'Noch keine Liste. Leg deine erste Vokabelliste an.'));
+    if (updateReady) {
+      app.appendChild(h('div', { class: 'update', role: 'status' },
+        h('span', null, 'Eine neue Version ist da. Deine Listen bleiben erhalten.'),
+        h('button', { class: 'btn primary', onclick: applyUpdate }, 'Aktualisieren')));
     }
-    state.decks.forEach(function (deck) {
-      var n = validCards(deck).length;
-      app.appendChild(h('article', { class: 'deck' },
-        h('button', { class: 'deck-info', 'aria-label': nameOf(deck) + ' bearbeiten', onclick: function () { go('edit', deck.id); } },
-          h('div', { class: 'deck-name' }, nameOf(deck)),
-          h('div', { class: 'deck-meta' }, n + (n === 1 ? ' Karte' : ' Karten') + ' · ' + langOf(deck) + ' · bearbeiten')
-        ),
-        h('button', { class: 'btn primary', disabled: !n, onclick: function () { go('study', deck.id); } }, 'Lernen')
-      ));
-    });
-    app.appendChild(h('button', {
-      class: 'btn wide', style: 'margin-top:6px',
-      onclick: function () {
-        var d = { id: uid(), name: '', lang: 'Spanisch', cards: [] };
-        state.decks.push(d); save(); go('edit', d.id);
-      }
-    }, '+ Neue Liste'));
+
+    function tab(key, text) {
+      return h('button', { 'aria-pressed': String(state.tab === key), onclick: function () { state.tab = key; save(); render({ view: 'home' }); } }, text);
+    }
+    app.appendChild(h('div', { class: 'seg tabs', role: 'group', 'aria-label': 'Bereich' }, tab('vocab', 'Vokabeln'), tab('grammar', 'Grammatik')));
+
+    if (!grammarTab) {
+      if (!state.decks.length) app.appendChild(h('p', { class: 'empty' }, 'Noch keine Liste. Leg deine erste Vokabelliste an.'));
+      state.decks.forEach(function (deck) {
+        var n = validCards(deck).length;
+        app.appendChild(h('article', { class: 'deck' },
+          h('button', { class: 'deck-info', 'aria-label': nameOf(deck) + ' bearbeiten', onclick: function () { go('edit', deck.id); } },
+            h('div', { class: 'deck-name' }, nameOf(deck)),
+            h('div', { class: 'deck-meta' }, plural(n, 'Karte', 'Karten') + ' · ' + langOf(deck) + ' · bearbeiten')
+          ),
+          h('button', { class: 'btn primary', disabled: !n, onclick: function () { go('study', deck.id); } }, 'Lernen')
+        ));
+      });
+      app.appendChild(h('button', {
+        class: 'btn wide', style: 'margin-top:6px',
+        onclick: function () {
+          var d = { id: uid(), name: '', lang: 'Spanisch', cards: [] };
+          state.decks.push(d); save(); go('edit', d.id);
+        }
+      }, '+ Neue Liste'));
+    } else {
+      if (!state.grammar.length) app.appendChild(h('p', { class: 'empty' }, 'Noch keine Grammatikliste. Leg eine an und übe die Formen der Verben: ich, du, er/sie/es …'));
+      state.grammar.forEach(function (gl) {
+        var n = grammarCards(gl).length;
+        app.appendChild(h('article', { class: 'deck' },
+          h('button', { class: 'deck-info', 'aria-label': nameOf(gl) + ' bearbeiten', onclick: function () { go('gedit', gl.id); } },
+            h('div', { class: 'deck-name' }, nameOf(gl)),
+            h('div', { class: 'deck-meta' }, plural(gl.items.length, 'Verb', 'Verben') + ' · ' + plural(n, 'Form', 'Formen') + ' · ' + langOf(gl) + ' · bearbeiten')
+          ),
+          h('button', { class: 'btn primary', disabled: !n, onclick: function () { go('gstudy', gl.id); } }, 'Üben')
+        ));
+      });
+      app.appendChild(h('button', {
+        class: 'btn wide', style: 'margin-top:6px',
+        onclick: function () {
+          var g = { id: uid(), name: '', lang: 'Spanisch', items: [] };
+          state.grammar.push(g); save(); go('gedit', g.id);
+        }
+      }, '+ Neue Grammatikliste'));
+    }
+
+    var restoreInput = h('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: true,
+      onchange: function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) restoreBackup(f); } });
+    var last = state.lastBackup ? 'Letzte Sicherung: ' + new Date(state.lastBackup).toLocaleDateString('de-DE') + '.' : 'Noch keine Sicherung gemacht.';
+    app.appendChild(h('section', { class: 'section backup' },
+      h('h2', null, 'Sicherung'),
+      h('p', { class: 'scan-hint' }, 'Deine Listen liegen auf diesem Gerät und bleiben bei einem Update der App erhalten. Mit einer Sicherungsdatei kannst du alle Vokabel- und Grammatiklisten zusätzlich aufbewahren oder auf ein anderes Gerät bringen.'),
+      h('div', { class: 'grid2' },
+        h('button', { class: 'btn', onclick: downloadBackup }, 'Sicherung speichern'),
+        h('button', { class: 'btn', onclick: function () { restoreInput.click(); } }, 'Sicherung einspielen')),
+      shareFile() ? h('button', { class: 'btn wide', style: 'margin-top:8px', onclick: shareBackup }, 'Sicherung teilen …') : null,
+      restoreInput,
+      h('p', { class: 'scan-note' }, plural(state.decks.length, 'Vokabelliste', 'Vokabellisten') + ', ' +
+        plural(state.grammar.length, 'Grammatikliste', 'Grammatiklisten') + '. ' + last)));
+    app.appendChild(h('p', { class: 'version' }, 'Version ' + BUILD));
   }
 
   /* ---------- Editor ---------- */
@@ -556,7 +797,7 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
     var fileInput = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: pick });
     app.appendChild(h('section', { class: 'section' },
       h('h2', null, 'Aus dem Buch scannen'),
-      h('p', { class: 'scan-hint' }, 'Fotografiere eine Vokabelseite. Die Spalten für Fremdsprache und Deutsch werden erkannt, Beispielsätze bleiben weg. Du prüfst die Liste, bevor sie übernommen wird.'),
+      h('p', { class: 'scan-hint' }, 'Fotografiere eine Vokabelseite und schneide das Foto auf die beiden Spalten zu: links die Fremdsprache, rechts Deutsch. Du prüfst die Liste, bevor sie übernommen wird.'),
       h('div', { class: 'grid2' },
         h('button', { class: 'btn', onclick: function () { camInput.click(); } }, 'Foto machen'),
         h('button', { class: 'btn', onclick: function () { fileInput.click(); } }, 'Bild auswählen')),
@@ -602,12 +843,16 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
       document.head.appendChild(s);
     });
   }
+  function newCanvas(w, hh) {
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(hh));
+    return c;
+  }
+  /* Foto in voller Auflösung laden (längste Seite höchstens 4096 Pixel) */
   function toCanvas(file) {
     function draw(src, w, hh) {
-      var sc = Math.min(2, 3600 / Math.max(w, hh));
-      var c = document.createElement('canvas');
-      c.width = Math.round(w * sc); c.height = Math.round(hh * sc);
-      var ctx = c.getContext('2d');
+      var sc = Math.min(1, 4096 / Math.max(w, hh));
+      var c = newCanvas(w * sc, hh * sc), ctx = c.getContext('2d');
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(src, 0, 0, c.width, c.height);
       return c;
@@ -626,6 +871,34 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
       if (bm.close) bm.close();
       return c;
     }, viaImg);
+  }
+  function rotate90(src) {
+    var c = newCanvas(src.height, src.width), ctx = c.getContext('2d');
+    ctx.translate(c.width, 0); ctx.rotate(Math.PI / 2);
+    ctx.drawImage(src, 0, 0);
+    return c;
+  }
+  /* Ausschnitt herauslösen und so vergrößern, dass die Schrift für die Erkennung groß genug ist */
+  function cropCanvas(src, sel) {
+    var x = Math.round(sel.x0 * src.width), y = Math.round(sel.y0 * src.height);
+    var w = Math.max(8, Math.round((sel.x1 - sel.x0) * src.width)), hh = Math.max(8, Math.round((sel.y1 - sel.y0) * src.height));
+    var sc = Math.min(3, 3600 / Math.max(w, hh));
+    var c = newCanvas(w * sc, hh * sc), ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, x, y, w, hh, 0, 0, c.width, c.height);
+    return c;
+  }
+  /* Graustufen und Kontrast strecken: hilft bei Schatten und grauem Papier */
+  function enhance(c) {
+    var ctx = c.getContext('2d'), d = ctx.getImageData(0, 0, c.width, c.height), p = d.data, hist = new Uint32Array(256), i;
+    for (i = 0; i < p.length; i += 4) { var g = (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000 | 0; p[i] = g; hist[g]++; }
+    var n = p.length / 4, lo = 0, hi = 255, acc = 0;
+    for (i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.02) { lo = i; break; } }
+    acc = 0;
+    for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.3) { hi = i; break; } }
+    var k = 255 / Math.max(20, hi - lo);
+    for (i = 0; i < p.length; i += 4) { var v = Math.max(0, Math.min(255, (p[i] - lo) * k)); p[i] = p[i + 1] = p[i + 2] = v; }
+    ctx.putImageData(d, 0, 0);
   }
 
   /* Vokabox: ordnet OCR-Zeilen (Text + Rahmen) zu Vokabelpaaren. Reine Funktion, ohne DOM. */
@@ -709,17 +982,28 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
       });
     });
     pool.sort(function (p, q) { return p.x0 - q.x0; }).forEach(function (f) {
-      var bestS = null, bestGap = 3.5 * h;
+      var bestS = null, bestGap = 2 * h;
       anchored.forEach(function (s) {
         var ov = Math.min(s.y1, f.y1) - Math.max(s.y0, f.y0);
         if (ov < 0.4 * Math.min(s.y1 - s.y0, f.y1 - f.y0)) return;
         var gap = f.x0 - s.x1;
+        if (f.x0 > s.xMax) return;   // gehört schon zur nächsten Spalte
         if (gap > -0.5 * h && gap < bestGap) { bestGap = gap; bestS = s; }
       });
       if (bestS) {
         bestS.text = join(bestS.text, f.text); bestS.x1 = Math.max(bestS.x1, f.x1);
-        bestS.conf = Math.min(bestS.conf, f.conf); bestS.merged = true;
+        bestS.conf = Math.min(bestS.conf, f.conf); bestS.merged = true; f.used = true;
       }
+    });
+    // Wie weit darf eine Zelle nach rechts gelesen werden? Bis kurz vor den nächsten Text in derselben Zeile.
+    var others = anchored.concat(pool.filter(function (f) { return !f.used; }));
+    anchored.forEach(function (s) {
+      others.forEach(function (t) {
+        if (t === s || t.x0 <= s.x1) return;
+        var ov = Math.min(s.y1, t.y1) - Math.max(s.y0, t.y0);
+        if (ov < 0.4 * Math.min(s.y1 - s.y0, t.y1 - t.y0)) return;
+        s.xMax = Math.min(s.xMax, t.x0 - 0.6 * h);
+      });
     });
     cols.forEach(function (c) { c.segs.sort(function (p, q) { return p.yc - q.yc; }); });
 
@@ -785,58 +1069,96 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
       entries.push({ f: [], d: [s], y: s.yc - 0.01, fi: null, gi: j });
     });
     entries.sort(function (p, q) { return p.y - q.y; });
-    // Seitentitel und Seitenzahlen: einzelne Zellen ober- und unterhalb der zugeordneten Zeilen weglassen
-    var firstY = Infinity, lastY = -Infinity;
-    entries.forEach(function (e) { if (e.f.length && e.d.length) { firstY = Math.min(firstY, e.y); lastY = Math.max(lastY, e.y); } });
-    entries = entries.filter(function (e) { return (e.f.length && e.d.length) || (e.y > firstY && e.y < lastY); });
+    // nur vollständige Paare behalten: Überschriften, Seitenzahlen und einzelne Reste fallen weg
+    entries = entries.filter(function (e) { return e.f.length && e.d.length; });
 
     return { entries: entries, columns: cols.length, germanFound: germanFound, lineHeight: h };
   }
 
-  /* Macht aus den zugeordneten Zellen fertige Paare (Verweise und Satzzeichen-Reste entfernen). */
+  /* Räumt den Text einer Zelle auf: Verweise wie "► Los verbos, p. 137" und Satzzeichen-Reste entfernen */
+  function cleanCell(t) {
+    t = t
+      .replace(/\s*[>»›►▶▸]\s*(?=\p{Lu}).*$/u, '')
+      .replace(/\s*\S*os\s*verb\S*.*$/i, '')
+      .replace(/(^|\s)(?:[>»›►▶▸]|[A-Z]{1,2})\s*[Ll]os\s+ver.*$/, '')
+      .replace(/\(\s*([a-zäöü]{1,2})\s*(?:[+>»→=]|[-–—=]+>?)\s*([a-zäöü]{1,3})\s*\)/, '($1 → $2)')   // Stammwechsel wie (o → ue)
+      .replace(/\s*[>»›►▶▸]+[^>»›►▶▸]*\b[pP]\.?\s*\d+\s*$/, '')
+      .replace(/^[\s|>»›►▶▸*=~_.,;:\-–]+/, '').replace(/[\s|>»›►▶▸*=~_,;\-–]+$/, '')
+      .replace(/\s+([,.;:!?)])/g, '$1').replace(/\(\s+/g, '(')
+      .replace(/(\S{3,})\s+[PpBb]$/, '$1')                                  // Rest eines Verweis-Pfeils am Zeilenende
+      .replace(/\s+/g, ' ').trim();
+    if (!/[1-9]/.test(t)) t = t.replace(/(^|[\s(.…])0(?=$|[\s.…)>+])/g, '$1o');   // einzelne "0" ist fast immer ein "o"
+    return t;
+  }
+
+  /* Macht aus den zugeordneten Zellen fertige Paare, samt Rahmen fürs Foto */
   function vokaboxPairs(entries) {
-    function letters(t) { return (t.match(/\p{L}/gu) || []).length; }
-    function clean(t) {
-      t = t
-        .replace(/\s*[>»›►▶▸|]*\s*\b[pP]?\s*[LlI]?os verb[o0]s?\b.*$/i, '')      // Verweise wie "► Los verbos, p. 137"
-        .replace(/\s*[>»›►▶▸]+[^>»›►▶▸]*\b[pP]\.?\s*\d+\s*$/, '')
-        .replace(/^[\s|>»›*=~_.,;:\-–]+/, '').replace(/[\s|>»›*=~_\-–]+$/, '')
-        .replace(/\s+([,.;:!?)])/g, '$1').replace(/\(\s+/g, '(')
-        .replace(/\s+/g, ' ').trim();
-      if (!/[1-9]/.test(t)) t = t.replace(/(^|[\s(.…])0(?=$|[\s.…)>+])/g, '$1o');   // einzelne "0" ist fast immer ein "o"
-      return t;
-    }
     function cell(segs) {
-      var conf = 100;
-      var text = segs.map(function (s) { conf = Math.min(conf, s.conf); return s.text; }).join(' ');
-      return { text: clean(text), conf: segs.length ? conf : 0 };
+      var conf = 100, agreed = true;
+      var text = segs.map(function (s, i) {
+        var t = cleanCell(s.text);
+        if (!t || (i > 0 && t.length < 3)) return '';        // Fortsetzungszeile ohne Inhalt (z. B. nur ein Verweis)
+        conf = Math.min(conf, s.conf); if (s.agreed === false) agreed = false;
+        return t;
+      }).filter(Boolean).join(' ');
+      return { text: cleanCell(text), conf: conf, agreed: agreed,
+        boxes: segs.map(function (s) { return { x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1 }; }) };
     }
     var pairs = [];
     entries.forEach(function (e) {
       var f = cell(e.f), d = cell(e.d);
-      if (!f.text && !d.text) return;
-      if ((!f.text || !d.text) && letters(f.text + d.text) < 3) return;
-      pairs.push({ f: f.text, d: d.text, unsure: !f.text || !d.text || f.conf < 60 || d.conf < 60 });
+      if (!f.text || !d.text) return;
+      pairs.push({ f: f.text, d: d.text, unsure: !f.agreed || !d.agreed || f.conf < 60 || d.conf < 60, fb: f.boxes, db: d.boxes });
     });
     return pairs;
   }
 
+  /* Farbe des Papiers in einem Ausschnitt: der Durchschnitt der helleren Bildpunkte */
+  function paperColor(p) {
+    var hist = new Uint32Array(256), i, g, n = p.length / 4, acc = 0, lo = 0, hi = 255;
+    for (i = 0; i < p.length; i += 4) hist[(p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000 | 0]++;
+    for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.2 && hi === 255) hi = i; if (acc > n * 0.6) { lo = i; break; } }
+    var r = 0, gg = 0, b = 0, c = 0;
+    for (i = 0; i < p.length; i += 4) {
+      g = (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000 | 0;
+      if (g >= lo && g <= hi) { r += p[i]; gg += p[i + 1]; b += p[i + 2]; c++; }
+    }
+    if (!c) return '#fff';
+    return 'rgb(' + Math.round(r / c) + ',' + Math.round(gg / c) + ',' + Math.round(b / c) + ')';
+  }
+
   function scanError(kind) { var e = new Error(kind); e.kind = kind; return e; }
 
-  async function runScan(deck, file, ui, token) {
-    function alive() { return token === scanToken; }
-    ui.step('Foto wird vorbereitet …', 0.02);
-    var canvas;
-    try { canvas = await toCanvas(file); } catch (e) { throw scanError('image'); }
-    if (!alive()) return null;
+  /* Jede Zelle wird mehrfach gelesen (verschiedene Größen, mit und ohne Kontrast). Was am häufigsten herauskommt, gewinnt. */
+  var READS = [
+    { lineH: 36, padX: 0.55, padY: 0.35, enhance: false },
+    { lineH: 48, padX: 0.40, padY: 0.20, border: 0.4, enhance: false },
+    { lineH: 36, padX: 0.55, padY: 0.35, enhance: true },
+    { lineH: 48, padX: 0.40, padY: 0.10, border: 0.4, enhance: false },
+    { lineH: 36, padX: 0.40, padY: 0.20, border: 0.4, enhance: false }
+  ];
+  function vote(cands) {
+    var by = {}, best = null;
+    var empty = 0;
+    cands.forEach(function (c) {
+      if (!c.text) { empty++; return; }
+      var e = by[c.text] || (by[c.text] = { text: c.text, n: 0, conf: 0 });
+      e.n++; e.conf = Math.max(e.conf, c.conf);
+    });
+    for (var k in by) if (!best || by[k].n > best.n || (by[k].n === best.n && by[k].conf > best.conf)) best = by[k];
+    if (empty && (!best || empty > best.n)) return { text: '', n: empty, conf: 100 };   // meist nichts gelesen: da steht keine Vokabel
+    return best;
+  }
 
-    ui.step('Texterkennung wird geladen …', 0.05);
+  async function runScan(deck, canvas, ui, token) {
+    function alive() { return token === scanToken; }
+    ui.step('Texterkennung wird geladen …', 0.03);
     var phase = 0, worker;
     var cfg = {
       logger: function (m) {
         if (!alive()) return;
-        if (m.status === 'recognizing text') { if (phase === 1) ui.step('Text wird gelesen …', 0.2 + 0.5 * (m.progress || 0)); }
-        else if (phase === 0) ui.step('Texterkennung wird geladen …', 0.05 + 0.15 * (m.progress || 0));
+        if (m.status === 'recognizing text') { if (phase === 1) ui.step('Seite wird gelesen …', 0.12 + 0.28 * (m.progress || 0)); }
+        else if (phase === 0) ui.step('Texterkennung wird geladen …', 0.03 + 0.09 * (m.progress || 0));
       }
     };
     if (OCR.workerPath) cfg.workerPath = OCR.workerPath;
@@ -851,8 +1173,9 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
     if (!alive()) { worker.terminate(); return null; }
     activeWorker = worker;
 
+    // 1. Durchgang: die ganze Seite, um zu finden, wo Text steht
     phase = 1;
-    await worker.setParameters({ tessedit_pageseg_mode: '11' });   // verstreuter Text: Zellen einzeln finden
+    await worker.setParameters({ tessedit_pageseg_mode: '11' });
     var res = await worker.recognize(canvas, {}, { blocks: true, text: false });
     if (!alive()) return null;
     var lines = [];
@@ -862,32 +1185,60 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
       });
     });
 
-    ui.step('Spalten werden zugeordnet …', 0.72);
+    ui.step('Spalten werden zugeordnet …', 0.42);
     var lay = vokaboxLayout(lines), pairs;
     if (lay.entries.length) {
-      // zweiter Durchgang: unsichere oder zerstückelte Zellen einzeln als Zeile lesen
+      // 2. Durchgang: jede Vokabelzelle einzeln und mehrfach lesen, jede Spalte in ihrer Sprache
       phase = 2;
-      var todo = [];
+      var perLang = lay.germanFound && langs.length === 2;
+      var groups = [
+        { langs: perLang ? [foreign] : langs, segs: [] },
+        { langs: perLang ? ['deu'] : langs, segs: [] }
+      ];
       lay.entries.forEach(function (en) {
-        en.f.concat(en.d).forEach(function (sg) { if (sg.merged || sg.conf < 93) todo.push(sg); });
+        en.f.forEach(function (sg) { groups[0].segs.push(sg); });
+        en.d.forEach(function (sg) { groups[1].segs.push(sg); });
       });
-      await worker.setParameters({ tessedit_pageseg_mode: '7' });
-      var pad = Math.round(lay.lineHeight * 0.35), crop = document.createElement('canvas'), cctx = crop.getContext('2d');
-      for (var i = 0; i < todo.length; i++) {
+      var total = groups[0].segs.length + groups[1].segs.length, done = 0;
+      var hL = lay.lineHeight, crop = document.createElement('canvas'), cctx = crop.getContext('2d');
+      for (var gi = 0; gi < groups.length; gi++) {
+        if (perLang) {
+          try { await worker.reinitialize(groups[gi].langs, 1); } catch (e) { throw scanError('offline'); }
+        }
         if (!alive()) return null;
-        var sg = todo[i];
-        var x = Math.max(0, Math.round(sg.x0 - pad)), y = Math.max(0, Math.round(sg.y0 - pad));
-        // nach rechts etwas weiter lesen (abgeschnittene Wortenden), aber nicht in die nächste Spalte
-        var right = Math.max(sg.x1 + pad, Math.min(sg.x1 + 5 * lay.lineHeight, sg.xMax));
-        var w = Math.min(canvas.width - x, Math.round(right - x));
-        var hh = Math.min(canvas.height - y, Math.round(sg.y1 - sg.y0 + 2 * pad));
-        if (w < 4 || hh < 4) continue;
-        crop.width = w; crop.height = hh;
-        cctx.drawImage(canvas, x, y, w, hh, 0, 0, w, hh);
-        var r2 = await worker.recognize(crop);
-        var t2 = (r2.data.text || '').replace(/\s+/g, ' ').trim(), c2 = r2.data.confidence || 0;
-        if (t2 && (c2 > sg.conf || (sg.merged && c2 >= 50))) { sg.text = t2; sg.conf = c2; }
-        ui.step('Feinschliff …', 0.75 + 0.25 * (i + 1) / todo.length);
+        await worker.setParameters({ tessedit_pageseg_mode: '7' });   // jede Zelle ist genau eine Textzeile
+        for (var si = 0; si < groups[gi].segs.length; si++) {
+          var sg = groups[gi].segs[si], cands = [];
+          if (!sg.merged) cands.push({ text: cleanCell(sg.text), conf: sg.conf });
+          for (var ri = 0; ri < READS.length; ri++) {
+            if (!alive()) return null;
+            var rd = READS[ri], padX = Math.round(hL * rd.padX), padY = Math.round(hL * rd.padY);
+            var x = Math.max(0, Math.round(sg.x0 - padX)), y = Math.max(0, Math.round(sg.y0 - padY));
+            // rechts bis kurz vor den nächsten Text lesen, damit kein Wortende fehlt
+            var right = Math.max(sg.x1 + padX, Math.min(sg.x1 + 5 * hL, sg.xMax));
+            var w = Math.min(canvas.width - x, Math.round(right - x));
+            var hh = Math.min(canvas.height - y, Math.round(sg.y1 - sg.y0 + 2 * padY));
+            if (w < 4 || hh < 4) continue;
+            var z = Math.max(0.6, Math.min(3, rd.lineH / hL));
+            var iw = Math.round(w * z), ih = Math.round(hh * z), bd = Math.round((rd.border || 0) * rd.lineH);
+            crop.width = iw + 2 * bd; crop.height = ih + 2 * bd;
+            cctx.imageSmoothingQuality = 'high';
+            cctx.drawImage(canvas, x, y, w, hh, bd, bd, iw, ih);
+            if (bd) {
+              // ruhiger Rand in Papierfarbe statt Stücken der Nachbarzeilen
+              cctx.fillStyle = paperColor(cctx.getImageData(bd, bd, iw, ih).data);
+              cctx.fillRect(0, 0, crop.width, bd); cctx.fillRect(0, bd + ih, crop.width, bd);
+              cctx.fillRect(0, bd, bd, ih); cctx.fillRect(bd + iw, bd, bd, ih);
+            }
+            if (rd.enhance) enhance(crop);
+            var r2 = await worker.recognize(crop);
+            cands.push({ text: cleanCell((r2.data.text || '').replace(/\s+/g, ' ')), conf: r2.data.confidence || 0 });
+          }
+          var win = vote(cands);
+          if (win) { sg.text = win.text; sg.conf = win.conf; sg.agreed = win.n >= 2; }
+          done++;
+          ui.step('Vokabeln werden genau nachgelesen … ' + done + ' von ' + total, 0.45 + 0.55 * done / total);
+        }
       }
       pairs = vokaboxPairs(lay.entries);
       if (lay.germanFound) {
@@ -902,8 +1253,11 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
     } else {
       // keine Spalten gefunden: vielleicht eine Liste mit Trennzeichen ("casa = Haus")
       lines.sort(function (a, b) { return a.bbox.y0 - b.bbox.y0; });
-      pairs = parseLines(lines.map(function (l) { return l.text; }).join('\n'), false).ok
-        .map(function (c) { return { f: c.f, d: c.d, unsure: false }; });
+      pairs = [];
+      lines.forEach(function (l) {
+        var one = parseLines(l.text, false).ok[0];
+        if (one) pairs.push({ f: one.f, d: one.d, unsure: l.conf < 60, fb: [l.bbox], db: [] });
+      });
       if (pairs.length < 2) pairs = [];
     }
     if (activeWorker === worker) activeWorker = null;
@@ -920,101 +1274,211 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
     app.appendChild(h('div', { class: 'topbar' },
       h('button', { class: 'btn ghost', onclick: back }, '‹ Zurück')));
     app.appendChild(body);
+    var master = null;
 
-    var status = h('p', { class: 'scan-status', role: 'status' }, 'Foto wird vorbereitet …');
-    var fill = h('div', { class: 'bar-fill' });
-    body.appendChild(h('div', { class: 'scan-box' }, status, h('div', { class: 'bar' }, fill),
-      h('p', { class: 'scan-note' }, 'Das Foto bleibt auf deinem Gerät. Beim ersten Mal werden die Sprachdaten geladen, das dauert etwas länger.')));
-    var ui = { step: function (text, p) { if (text) status.textContent = text; fill.style.width = Math.round(100 * p) + '%'; } };
-
-    runScan(deck, file, ui, token).then(function (res) {
-      if (res && token === scanToken) review(res);
-    }, function (err) {
+    body.appendChild(h('div', { class: 'scan-box' }, h('p', { class: 'scan-status', role: 'status' }, 'Foto wird vorbereitet …')));
+    toCanvas(file).then(function (c) {
       if (token !== scanToken) return;
+      master = c; cropStage();
+    }, function () { if (token === scanToken) fail({ kind: 'image' }); });
+
+    function fail(err) {
       var kind = err && err.kind, msg, tips = null;
       if (kind === 'offline') msg = 'Die Texterkennung konnte nicht geladen werden. Dafür brauchst du Internet – beim ersten Mal etwas länger, weil die Sprachdaten geladen werden.';
       else if (kind === 'image') msg = 'Dieses Bild konnte nicht geöffnet werden. Versuch es mit einem anderen Foto.';
-      else {
-        msg = kind === 'notext' ? 'Auf dem Foto wurde kein Text erkannt.' : 'Ich konnte keine zwei Vokabelspalten erkennen.';
+      else if (kind === 'notext' || kind === 'nocolumns') {
+        msg = kind === 'notext' ? 'In diesem Ausschnitt wurde kein Text erkannt.' : 'Ich konnte keine zwei Vokabelspalten erkennen.';
         tips = h('ul', null,
-          h('li', null, 'Fotografiere die Seite möglichst gerade von oben.'),
-          h('li', null, 'Sorge für gutes Licht ohne Schatten.'),
-          h('li', null, 'Geh so nah ran, dass die Vokabelspalten das Bild füllen.'));
-      }
+          h('li', null, 'Zieh den Rahmen so, dass nur die Spalte mit der Fremdsprache und die Spalte mit Deutsch drin sind.'),
+          h('li', null, 'Steht der Text auf dem Foto auf der Seite oder auf dem Kopf? Dann dreh das Foto.'),
+          h('li', null, 'Fotografiere möglichst gerade von oben und bei gutem Licht.'));
+      } else msg = 'Beim Scannen ist etwas schiefgegangen. Versuch es noch einmal.';
       body.replaceChildren(h('div', { class: 'scan-box scan-err' },
         h('p', { class: 'scan-status' }, msg), tips,
+        master ? h('button', { class: 'btn primary wide', style: 'margin-bottom:8px', onclick: cropStage }, 'Neu zuschneiden') : null,
         h('button', { class: 'btn wide', onclick: back }, 'Zurück zur Liste')));
-    });
+    }
 
+    /* Schritt 1: Foto zuschneiden */
+    var sel = null;
+    function cropStage() {
+      if (!sel) sel = { x0: 0.03, y0: 0.03, x1: 0.97, y1: 0.97 };
+      var rect = h('div', { class: 'crop-rect' });
+      var wrap = h('div', { class: 'crop' }, master, rect);
+      function place() {
+        rect.style.left = sel.x0 * 100 + '%'; rect.style.top = sel.y0 * 100 + '%';
+        rect.style.width = (sel.x1 - sel.x0) * 100 + '%'; rect.style.height = (sel.y1 - sel.y0) * 100 + '%';
+      }
+      function fit() { wrap.style.maxWidth = Math.round(window.innerHeight * 0.6 * master.width / master.height) + 'px'; }
+      function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      function drag(mode) {
+        return function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var box = wrap.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, s0 = { x0: sel.x0, y0: sel.y0, x1: sel.x1, y1: sel.y1 }, MIN = 0.08;
+          var el = e.currentTarget;
+          try { el.setPointerCapture(e.pointerId); } catch (err) {}
+          function mv(ev) {
+            var dx = (ev.clientX - sx) / box.width, dy = (ev.clientY - sy) / box.height;
+            if (mode === 'move') {
+              dx = clamp(dx, -s0.x0, 1 - s0.x1); dy = clamp(dy, -s0.y0, 1 - s0.y1);
+              sel = { x0: s0.x0 + dx, x1: s0.x1 + dx, y0: s0.y0 + dy, y1: s0.y1 + dy };
+            } else {
+              sel = { x0: s0.x0, y0: s0.y0, x1: s0.x1, y1: s0.y1 };
+              if (mode.indexOf('l') >= 0) sel.x0 = clamp(s0.x0 + dx, 0, s0.x1 - MIN);
+              if (mode.indexOf('r') >= 0) sel.x1 = clamp(s0.x1 + dx, s0.x0 + MIN, 1);
+              if (mode.indexOf('t') >= 0) sel.y0 = clamp(s0.y0 + dy, 0, s0.y1 - MIN);
+              if (mode.indexOf('b') >= 0) sel.y1 = clamp(s0.y1 + dy, s0.y0 + MIN, 1);
+            }
+            place();
+          }
+          function up() { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); }
+          el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+        };
+      }
+      rect.addEventListener('pointerdown', drag('move'));
+      ['tl', 'tr', 'bl', 'br', 't', 'b', 'l', 'r'].forEach(function (m) {
+        rect.appendChild(h('div', { class: 'crop-h crop-' + m, onpointerdown: drag(m) }));
+      });
+      master.className = 'crop-img';
+      place(); fit();
+      body.replaceChildren(
+        h('h2', { class: 'scan-title' }, 'Foto zuschneiden'),
+        h('p', { class: 'scan-hint' }, 'Zieh den Rahmen um die beiden Vokabelspalten: links die Fremdsprache, rechts Deutsch. Beispielsätze und alles andere bleiben draußen.'),
+        wrap,
+        h('div', { class: 'crop-actions' },
+          h('button', { class: 'btn', onclick: function () { master = rotate90(master); sel = null; cropStage(); } }, '↻ Drehen'),
+          h('button', { class: 'btn primary', onclick: startScan }, 'Ausschnitt scannen')));
+    }
+
+    /* Schritt 2: scannen */
+    function startScan() {
+      stopOcr(); token = scanToken;
+      var status = h('p', { class: 'scan-status', role: 'status' }, 'Ausschnitt wird vorbereitet …');
+      var fill = h('div', { class: 'bar-fill' });
+      body.replaceChildren(h('div', { class: 'scan-box' }, status, h('div', { class: 'bar' }, fill),
+        h('p', { class: 'scan-note' }, 'Jede Vokabel wird mehrfach gelesen, deshalb dauert der Scan etwas. Das Foto bleibt auf deinem Gerät.')));
+      var ui = { step: function (text, p) { if (text) status.textContent = text; fill.style.width = Math.round(100 * p) + '%'; } };
+      var work = cropCanvas(master, sel), mine = token;
+      runScan(deck, work, ui, mine).then(function (res) {
+        if (res && mine === scanToken) review(res);
+      }, function (err) { if (mine === scanToken) fail(err); });
+    }
+
+    /* Schritt 3: prüfen und verbessern */
     function review(res) {
-      var found = res.pairs.map(function (p) { return { f: p.f, d: p.d, unsure: p.unsure }; });
+      var found = res.pairs.map(function (p) { return { f: p.f, d: p.d, unsure: p.unsure, fb: p.fb || [], db: p.db || [], marks: [] }; });
       var rows = h('div', { class: 'rows' });
       var addBtn = h('button', { class: 'btn primary wide', onclick: takeOver });
       var skipNote = h('p', { class: 'scan-note' });
       var title = h('h2');
+      var W = res.canvas.width, H = res.canvas.height;
+      var overlay = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none', class: 'boxes' });
+      var inner = h('div', { class: 'photo-in' }, res.canvas, overlay);
+      var photo = h('div', { class: 'photo' }, inner);
+      res.canvas.className = '';
+      inner.addEventListener('click', function () { photo.classList.toggle('zoom'); });
+
       function complete() { return found.filter(function (p) { return p.f.trim() && p.d.trim(); }); }
       function refresh() {
         var n = complete().length, rest = found.length - n;
-        title.textContent = found.length + (found.length === 1 ? ' Zeile erkannt' : ' Zeilen erkannt');
-        addBtn.textContent = n + (n === 1 ? ' Karte übernehmen' : ' Karten übernehmen');
+        title.textContent = plural(found.length, 'Vokabel erkannt', 'Vokabeln erkannt');
+        addBtn.textContent = plural(n, 'Karte übernehmen', 'Karten übernehmen');
         addBtn.disabled = !n;
-        skipNote.textContent = rest ? rest + (rest === 1 ? ' unvollständige Zeile wird' : ' unvollständige Zeilen werden') + ' übersprungen.' : '';
+        skipNote.textContent = rest ? (rest === 1 ? '1 unvollständige Zeile wird' : rest + ' unvollständige Zeilen werden') + ' übersprungen.' : '';
         skipNote.hidden = !rest;
+      }
+      function highlight(p) {
+        found.forEach(function (q) { q.marks.forEach(function (m) { m.classList.toggle('on', q === p); }); });
+        if (p && p.marks.length && photo.classList.contains('zoom')) {
+          var b = p.marks[0].getBBox(), k = inner.clientWidth / W;
+          photo.scrollTo({ left: b.x * k - photo.clientWidth * 0.2, top: b.y * k - photo.clientHeight * 0.4, behavior: 'smooth' });
+        }
+      }
+      function drawBoxes() {
+        overlay.replaceChildren();
+        var pad = Math.max(3, W / 500);
+        found.forEach(function (p) {
+          p.marks = [];
+          [[p.fb, 'bf'], [p.db, 'bd']].forEach(function (pairOf) {
+            pairOf[0].forEach(function (b) {
+              var r = svg('rect', { x: b.x0 - pad, y: b.y0 - pad, width: b.x1 - b.x0 + 2 * pad, height: b.y1 - b.y0 + 2 * pad, rx: pad * 1.5, class: pairOf[1] });
+              r.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (p.row) { p.row.scrollIntoView({ block: 'center', behavior: 'smooth' }); p.row.querySelector('input').focus({ preventScroll: true }); }
+              });
+              overlay.appendChild(r); p.marks.push(r);
+            });
+          });
+        });
       }
       function rowFor(p) {
         var row = h('div', { class: 'row' + (p.unsure ? ' unsure' : '') },
           h('input', { class: 'field', value: p.f, 'aria-label': langOf(deck), autocapitalize: 'off',
-            oninput: function (e) { p.f = e.target.value; refresh(); } }),
+            onfocus: function () { highlight(p); }, oninput: function (e) { p.f = e.target.value; refresh(); } }),
           h('input', { class: 'field', value: p.d, 'aria-label': 'Deutsch', autocapitalize: 'off',
-            oninput: function (e) { p.d = e.target.value; refresh(); } }),
+            onfocus: function () { highlight(p); }, oninput: function (e) { p.d = e.target.value; refresh(); } }),
           h('button', { class: 'x', 'aria-label': 'Zeile löschen', title: 'Zeile löschen',
-            onclick: function () { found.splice(found.indexOf(p), 1); row.remove(); refresh(); } }, '✕'));
+            onclick: function () { found.splice(found.indexOf(p), 1); p.marks.forEach(function (m) { m.remove(); }); row.remove(); refresh(); } }, '✕'));
+        p.row = row;
         return row;
       }
-      function drawRows() { rows.replaceChildren.apply(rows, found.map(rowFor)); refresh(); }
+      function drawRows() { rows.replaceChildren.apply(rows, found.map(rowFor)); drawBoxes(); refresh(); }
       function swap() {
-        found.forEach(function (p) { var t = p.f; p.f = p.d; p.d = t; });
+        found.forEach(function (p) { var t = p.f; p.f = p.d; p.d = t; t = p.fb; p.fb = p.db; p.db = t; });
         drawRows();
+      }
+      function addRow() {
+        var p = { f: '', d: '', unsure: false, fb: [], db: [], marks: [] };
+        found.push(p); rows.appendChild(rowFor(p)); refresh();
+        p.row.querySelector('input').focus();
       }
       function takeOver() {
         var list = complete();
         list.forEach(function (p) { deck.cards.push({ id: uid(), f: p.f.trim(), d: p.d.trim() }); });
         save();
-        toast(list.length + (list.length === 1 ? ' Karte hinzugefügt' : ' Karten hinzugefügt'));
+        toast(plural(list.length, 'Karte hinzugefügt', 'Karten hinzugefügt'));
         back();
       }
-      var photo = h('div', { class: 'photo', onclick: function () { photo.classList.toggle('zoom'); } }, res.canvas);
       var unsure = found.some(function (p) { return p.unsure; });
       body.replaceChildren(
         h('div', { class: 'review-head' }, title,
-          h('button', { class: 'btn', onclick: swap }, '⇄ Spalten tauschen')),
+          h('button', { class: 'btn', onclick: cropStage }, 'Neu zuschneiden')),
+        h('p', { class: 'scan-hint' }, 'Jede erkannte Vokabel hat im Foto einen Rahmen: ',
+          h('span', { class: 'key bf' }, langOf(deck)), ' und ', h('span', { class: 'key bd' }, 'Deutsch'),
+          '. Fehlt bei einer Zeile der Rahmen, trag sie unten von Hand nach. Tipp aufs Foto zum Vergrößern.'),
+        photo,
         h('p', { class: 'scan-hint' },
-          (res.germanFound ? '' : 'Ich war nicht sicher, welche Spalte Deutsch ist – tausche die Spalten, falls sie vertauscht sind. ') +
+          (res.germanFound ? '' : 'Ich war nicht sicher, welche Spalte Deutsch ist. ') +
           'Prüfe die Liste und verbessere, was falsch gelesen wurde.' +
           (unsure ? ' Orange umrandete Zeilen sind unsicher.' : '')),
-        h('details', { class: 'pic' }, h('summary', null, 'Foto zum Vergleichen anzeigen'), photo),
         h('div', { class: 'cols' }, h('span', null, langOf(deck)), h('span', null, 'Deutsch'), h('span')),
         rows,
+        h('div', { class: 'grid2', style: 'margin-top:10px' },
+          h('button', { class: 'btn', onclick: addRow }, '+ Zeile'),
+          h('button', { class: 'btn', onclick: swap }, '⇄ Spalten tauschen')),
         h('div', { class: 'review-foot' }, skipNote, addBtn));
       drawRows();
       window.scrollTo(0, 0);
     }
   }
 
-  /* ---------- Lernen ---------- */
-  function viewStudy(deck) {
-    var cards = validCards(deck), byId = {};
+  /* ---------- Lernen: Karten umdrehen und wischen, oder Antworten eintippen ---------- */
+  /* o.cards: Karten mit id · o.view(card): was vorn und hinten steht · o.segs: Umschalter oben
+     o.typed(): true = Antwort eintippen · o.check(card, text): 'ok' | 'near' | 'no' · o.chars: Sonderzeichen-Tasten */
+  function trainer(o) {
+    var cards = o.cards, byId = {};
     cards.forEach(function (c) { byId[c.id] = c; });
-    var S, busy = false, current = null;
+    var S, busy = false, current = null, typedUi = null;
 
     var progText = h('div', { class: 'prog' });
     var barFill = h('div', { class: 'bar-fill' });
     var stage = h('div', { class: 'stage' });
     var live = h('div', { 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)' });
 
-    var bF2D = h('button', { onclick: function () { setDir('f2d'); } }, langOf(deck) + ' → Deutsch');
-    var bD2F = h('button', { onclick: function () { setDir('d2f'); } }, 'Deutsch → ' + langOf(deck));
-    var seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Abfragerichtung' }, bF2D, bD2F);
+    var segBtns = o.segs.map(function (s) {
+      return h('button', { onclick: function () { s.pick(); draw(); } }, s.text);
+    });
+    var seg = h('div', { class: 'seg', role: 'group', 'aria-label': o.segLabel }, segBtns);
 
     var undoBtn = h('button', { class: 'btn undo', 'aria-label': 'Letzte Karte zurückholen', title: 'Rückgängig', onclick: undo }, '↶');
     var actions = h('div', { class: 'actions' },
@@ -1032,45 +1496,44 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
         } }, '↺ Neu starten')),
       progText, h('div', { class: 'bar' }, barFill), seg, stage, tip, actions, live));
 
-    function setDir(d) {
-      state.dir = d; save();
-      draw();
-    }
+    function isTyped() { return !!(o.typed && o.typed()); }
     function start() {
       S = { queue: shuffle(cards.map(function (c) { return c.id; })), known: 0, again: 0, hist: [] };
       draw();
     }
     function draw() {
       busy = false;
-      var total = cards.length;
+      var total = cards.length, typed = isTyped();
       progText.replaceChildren(h('b', null, S.known + ' von ' + total), ' gekonnt' + (S.queue.length ? ' · noch ' + S.queue.length : ''));
       barFill.style.width = (100 * S.known / total) + '%';
-      bF2D.setAttribute('aria-pressed', state.dir !== 'd2f');
-      bD2F.setAttribute('aria-pressed', state.dir === 'd2f');
+      o.segs.forEach(function (s, i) { segBtns[i].setAttribute('aria-pressed', String(!!s.on())); });
       undoBtn.disabled = !S.hist.length;
       var done = !S.queue.length;
-      seg.hidden = tip.hidden = actions.hidden = done;
+      seg.hidden = done;
+      tip.hidden = actions.hidden = done || typed;
+      stage.classList.toggle('typed-stage', typed && !done);
       if (done) { current = null; stage.replaceChildren(doneView()); return; }
-      current = makeCard(byId[S.queue[0]]);
-      stage.replaceChildren(current.el);
+      var card = byId[S.queue[0]];
+      if (typed) { current = null; showTyped(card); }
+      else { current = makeCard(card); stage.replaceChildren(current.el); }
     }
     function sizeClass(t) {
       var n = t.length;
       return n <= 14 ? 's1' : n <= 30 ? 's2' : n <= 70 ? 's3' : 's4';
     }
-    function face(cls, label, text, side) {
+    function face(cls, label, side, text, node, sub) {
       return h('div', { class: 'face ' + cls },
         h('div', { class: 'face-top' }, h('span', null, label), h('span', null, side)),
-        h('div', { class: 'word ' + sizeClass(text) }, text));
+        h('div', { class: 'word ' + sizeClass(text) }, h('div', null, node || text, sub ? h('div', { class: 'word-sub' }, sub) : null)));
     }
     function makeCard(card) {
-      var d2f = state.dir === 'd2f';
-      var q = d2f ? card.d : card.f, a = d2f ? card.f : card.d;
-      var qLang = d2f ? 'Deutsch' : langOf(deck), aLang = d2f ? langOf(deck) : 'Deutsch';
+      var v = o.view(card);
       var sGood = h('div', { class: 'stamp good' }, 'Kann ich');
       var sAgain = h('div', { class: 'stamp again' }, 'Noch nicht');
-      var el = h('div', { class: 'fc', tabIndex: 0, role: 'button', 'aria-label': 'Karte: ' + q + '. Tippen zum Umdrehen.' },
-        h('div', { class: 'fc-inner' }, face('front', qLang, q, 'Frage'), face('back', aLang, a, 'Antwort')),
+      var el = h('div', { class: 'fc', tabIndex: 0, role: 'button', 'aria-label': 'Karte: ' + v.q + '. Tippen zum Umdrehen.' },
+        h('div', { class: 'fc-inner' },
+          face('front', v.qLabel, 'Frage', v.q, null, v.qSub),
+          face('back', v.aLabel, 'Antwort', v.a, v.aNode ? v.aNode() : null, v.aSub)),
         sGood, sAgain);
       var drag = null;
 
@@ -1083,7 +1546,7 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
       }
       function flip() {
         var on = el.classList.toggle('flipped');
-        live.textContent = on ? 'Antwort: ' + a : 'Frage: ' + q;
+        live.textContent = on ? 'Antwort: ' + v.a : 'Frage: ' + v.q;
       }
       function fly(known, then) {
         el.classList.remove('dragging');
@@ -1118,16 +1581,17 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
       });
       return { el: el, flip: flip, fly: fly };
     }
+    function commit(known) {
+      S.hist.push({ queue: S.queue.slice(), known: S.known, again: S.again });
+      var id = S.queue.shift();
+      if (known) S.known++;
+      else { S.again++; S.queue.push(id); }
+      draw();
+    }
     function grade(known) {
       if (busy || !current || !S.queue.length) return;
       busy = true;
-      current.fly(known, function () {
-        S.hist.push({ queue: S.queue.slice(), known: S.known, again: S.again });
-        var id = S.queue.shift();
-        if (known) S.known++;
-        else { S.again++; S.queue.push(id); }
-        draw();
-      });
+      current.fly(known, function () { commit(known); });
     }
     function undo() {
       if (busy || !S.hist.length) return;
@@ -1135,6 +1599,57 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
       S.queue = p.queue; S.known = p.known; S.again = p.again;
       draw();
     }
+
+    /* Schreiben: ein Eingabefeld, das über alle Karten bestehen bleibt (so bleibt die Handy-Tastatur offen) */
+    function showTyped(card) {
+      var u = typedUi;
+      if (!u) {
+        u = typedUi = { timer: null };
+        u.label = h('span'); u.text = h('div', { class: 'typed-q' }); u.sub = h('div', { class: 'word-sub' });
+        u.input = h('input', { class: 'field typed-in', 'aria-label': 'Antwort', placeholder: 'Antwort eintippen',
+          autocapitalize: 'off', autocomplete: 'off', spellcheck: false, enterKeyHint: 'done' });
+        u.input.setAttribute('autocorrect', 'off');
+        u.btn = h('button', { class: 'btn primary', onclick: function () { u.go(); } });
+        u.fb = h('div', { class: 'typed-fb', role: 'status' });
+        u.input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); u.go(); } });
+        u.chars = (o.chars || []).length ? h('div', { class: 'chars' }, o.chars.map(function (ch) {
+          return h('button', { class: 'btn', type: 'button', 'aria-label': 'Zeichen ' + ch,
+            onpointerdown: function (e) { e.preventDefault(); },   // Fokus bleibt im Eingabefeld
+            onclick: function () {
+              var inp = u.input; if (inp.readOnly) return;
+              var a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, b = inp.selectionEnd == null ? a : inp.selectionEnd;
+              inp.value = inp.value.slice(0, a) + ch + inp.value.slice(b);
+              inp.focus(); inp.setSelectionRange(a + ch.length, a + ch.length);
+            } }, ch);
+        })) : null;
+        u.box = h('div', { class: 'typed' },
+          h('div', { class: 'typed-card' }, h('div', { class: 'face-top' }, u.label, h('span', null, 'Frage')), u.text, u.sub),
+          h('div', { class: 'typed-row' }, u.input, u.btn), u.chars, u.fb);
+      }
+      clearTimeout(u.timer);
+      var v = o.view(card), checked = false, ok = false;
+      u.label.textContent = v.qLabel; u.text.textContent = v.q; u.sub.textContent = v.qSub || '';
+      u.input.value = ''; u.input.readOnly = false;
+      u.btn.textContent = 'Prüfen';
+      u.fb.replaceChildren(); u.box.classList.remove('right', 'wrong');
+      u.go = function () {
+        if (checked) { clearTimeout(u.timer); commit(ok); return; }
+        if (!u.input.value.trim()) { u.input.focus(); return; }
+        var res = o.check(card, u.input.value);
+        checked = true; ok = res === 'ok';
+        u.input.readOnly = true;
+        u.box.classList.add(ok ? 'right' : 'wrong');
+        u.btn.textContent = 'Weiter';
+        if (ok) u.fb.replaceChildren(h('b', null, 'Richtig!'));
+        else u.fb.replaceChildren(res === 'near' ? 'Fast – achte auf die Schreibweise. Richtig ist: ' : 'Richtig ist: ',
+          h('b', null, v.aNode ? v.aNode() : v.a));
+        live.textContent = ok ? 'Richtig' : 'Falsch. Richtig ist: ' + v.a;
+        if (ok) u.timer = setTimeout(function () { if (checked) commit(true); }, 900);
+      };
+      if (u.box.parentNode !== stage) stage.replaceChildren(u.box);
+      u.input.focus();
+    }
+
     function doneView() {
       var n = cards.length;
       var line = S.again === 0
@@ -1159,6 +1674,431 @@ details.pic summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: 
       else if (e.key === 'Backspace') { e.preventDefault(); undo(); }
     };
     start();
+  }
+
+  function viewStudy(deck) {
+    var lang = langOf(deck);
+    trainer({
+      cards: validCards(deck),
+      segLabel: 'Abfragerichtung',
+      segs: [
+        { text: lang + ' → Deutsch', on: function () { return state.dir !== 'd2f'; }, pick: function () { state.dir = 'f2d'; save(); } },
+        { text: 'Deutsch → ' + lang, on: function () { return state.dir === 'd2f'; }, pick: function () { state.dir = 'd2f'; save(); } }
+      ],
+      view: function (c) {
+        var d2f = state.dir === 'd2f';
+        return { qLabel: d2f ? 'Deutsch' : lang, q: d2f ? c.d : c.f, aLabel: d2f ? lang : 'Deutsch', a: d2f ? c.f : c.d };
+      }
+    });
+  }
+
+  /* ---------- Grammatik: Verbformen (ich, du, er/sie/es …) ---------- */
+  var DE_PRON = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie'];
+  var GRAMMAR = {
+    es: { pron: ['yo', 'tú', 'él/ella', 'nosotros', 'vosotros', 'ellos/ellas'], example: 'hablar', chars: ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü'],
+          tenses: ['Presente', 'Pretérito indefinido', 'Pretérito imperfecto', 'Pretérito perfecto', 'Futuro simple'] },
+    en: { pron: ['I', 'you', 'he/she/it', 'we', 'you (Mehrzahl)', 'they'], example: 'to work', chars: [],
+          tenses: ['Simple Present', 'Simple Past', 'Present Progressive', 'Present Perfect', 'Will-Future'] },
+    fr: { pron: ['je', 'tu', 'il/elle', 'nous', 'vous', 'ils/elles'], example: 'parler', chars: ['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'ù'],
+          tenses: ['Présent', 'Imparfait', 'Futur simple'] },
+    it: { pron: ['io', 'tu', 'lui/lei', 'noi', 'voi', 'loro'], example: 'parlare', chars: ['à', 'è', 'é', 'ì', 'ò', 'ù'], tenses: [] },
+    xx: { pron: DE_PRON, example: '', chars: [], tenses: [] }
+  };
+  function gKey(lang) {
+    var l = (lang || '').toLowerCase();
+    if (/span|españ|castell/.test(l)) return 'es';
+    if (/engl/.test(l)) return 'en';
+    if (/franz|fran[cç]/.test(l)) return 'fr';
+    if (/ital/.test(l)) return 'it';
+    return 'xx';
+  }
+  function words(s) { return s.split(' '); }
+
+  /* --- Spanisch --- */
+  var ES_STEM = {
+    'e>ie': 'pensar empezar comenzar cerrar despertar recomendar entender perder preferir sentir',
+    'o>ue': 'volver encontrar dormir contar costar recordar volar mover morir acostar almorzar soñar probar mostrar',
+    'e>i': 'pedir repetir servir vestir',
+    'u>ue': 'jugar'
+  };
+  var ES_PRES = {
+    ser: 'soy eres es somos sois son', estar: 'estoy estás está estamos estáis están', ir: 'voy vas va vamos vais van',
+    tener: 'tengo tienes tiene tenemos tenéis tienen', hacer: 'hago haces hace hacemos hacéis hacen',
+    poder: 'puedo puedes puede podemos podéis pueden', querer: 'quiero quieres quiere queremos queréis quieren',
+    decir: 'digo dices dice decimos decís dicen', venir: 'vengo vienes viene venimos venís vienen',
+    saber: 'sé sabes sabe sabemos sabéis saben', dar: 'doy das da damos dais dan', ver: 'veo ves ve vemos veis ven',
+    poner: 'pongo pones pone ponemos ponéis ponen', salir: 'salgo sales sale salimos salís salen',
+    haber: 'he has ha hemos habéis han', conocer: 'conozco conoces conoce conocemos conocéis conocen',
+    traer: 'traigo traes trae traemos traéis traen', 'oír': 'oigo oyes oye oímos oís oyen'
+  };
+  var ES_INDEF = {
+    ser: 'fui fuiste fue fuimos fuisteis fueron', ir: 'fui fuiste fue fuimos fuisteis fueron',
+    estar: 'estuve estuviste estuvo estuvimos estuvisteis estuvieron', tener: 'tuve tuviste tuvo tuvimos tuvisteis tuvieron',
+    hacer: 'hice hiciste hizo hicimos hicisteis hicieron', poder: 'pude pudiste pudo pudimos pudisteis pudieron',
+    poner: 'puse pusiste puso pusimos pusisteis pusieron', querer: 'quise quisiste quiso quisimos quisisteis quisieron',
+    saber: 'supe supiste supo supimos supisteis supieron', venir: 'vine viniste vino vinimos vinisteis vinieron',
+    decir: 'dije dijiste dijo dijimos dijisteis dijeron', traer: 'traje trajiste trajo trajimos trajisteis trajeron',
+    dar: 'di diste dio dimos disteis dieron', ver: 'vi viste vio vimos visteis vieron'
+  };
+  var ES_IMPF = {
+    ser: 'era eras era éramos erais eran', ir: 'iba ibas iba íbamos ibais iban', ver: 'veía veías veía veíamos veíais veían'
+  };
+  var ES_FUT = { tener: 'tendr', poder: 'podr', poner: 'pondr', salir: 'saldr', venir: 'vendr', hacer: 'har', decir: 'dir', querer: 'querr', saber: 'sabr', haber: 'habr' };
+  var ES_PART = { hacer: 'hecho', decir: 'dicho', ver: 'visto', poner: 'puesto', escribir: 'escrito', abrir: 'abierto', volver: 'vuelto', romper: 'roto', morir: 'muerto' };
+  function esConj(raw, tense) {
+    var hint = raw.match(/\(\s*([eou])\s*(?:→|->|>|-)\s*(ie|ue|i)\s*\)/i);
+    var v = raw.replace(/\(.*?\)/g, '').trim().toLowerCase(), refl = false;
+    if (/(ar|er|ir|ír)se$/.test(v)) { refl = true; v = v.slice(0, -2); }
+    if (!/^[a-záéíóúñü]+$/.test(v)) return null;
+    var end = v.slice(-2) === 'ír' ? 'ir' : v.slice(-2), stem = v.slice(0, -2);
+    if (!/^(ar|er|ir)$/.test(end)) return null;
+    var change = hint ? [hint[1].toLowerCase(), hint[2].toLowerCase()] : null;
+    if (!change) for (var k in ES_STEM) if ((' ' + ES_STEM[k] + ' ').indexOf(' ' + v + ' ') >= 0) change = k.split('>');
+    function swap(s, from, to) { var i = s.lastIndexOf(from); return i < 0 ? s : s.slice(0, i) + to + s.slice(i + from.length); }
+    function build(st, ends) { return words(ends).map(function (e) { return st + e; }); }
+    var f = null;
+    if (tense === 'Presente') {
+      if (ES_PRES[v]) f = words(ES_PRES[v]);
+      else {
+        f = build(stem, end === 'ar' ? 'o as a amos áis an' : end === 'er' ? 'o es e emos éis en' : 'o es e imos ís en');
+        if (change) { var st2 = swap(stem, change[0], change[1]); [0, 1, 2, 5].forEach(function (i) { f[i] = st2 + f[i].slice(stem.length); }); }
+      }
+    } else if (tense === 'Pretérito indefinido') {
+      if (ES_INDEF[v]) f = words(ES_INDEF[v]);
+      else if (end === 'ar') {
+        f = build(stem, 'é aste ó amos asteis aron');
+        var last = stem.slice(-1), yo = last === 'c' ? stem.slice(0, -1) + 'qu' : last === 'g' ? stem + 'u' : last === 'z' ? stem.slice(0, -1) + 'c' : stem;
+        f[0] = yo + 'é';
+      } else if (/[aeo]$/.test(stem)) f = build(stem, 'í íste yó ímos ísteis yeron');
+      else {
+        f = build(stem, 'í iste ió imos isteis ieron');
+        if (change && end === 'ir') {
+          var st3 = swap(stem, change[0], change[0] === 'o' ? 'u' : 'i');
+          f[2] = st3 + 'ió'; f[5] = st3 + 'ieron';
+        }
+      }
+    } else if (tense === 'Pretérito imperfecto') {
+      f = ES_IMPF[v] ? words(ES_IMPF[v]) : build(stem, end === 'ar' ? 'aba abas aba ábamos abais aban' : 'ía ías ía íamos íais ían');
+    } else if (tense === 'Futuro simple') {
+      f = build(ES_FUT[v] || stem + end, 'é ás á emos éis án');
+    } else if (tense === 'Pretérito perfecto') {
+      var part = ES_PART[v] || stem + (end === 'ar' ? 'ado' : /[aeo]$/.test(stem) ? 'ído' : 'ido');
+      f = words('he has ha hemos habéis han').map(function (a) { return a + ' ' + part; });
+    }
+    if (f && refl) f = f.map(function (x, i) { return ['me', 'te', 'se', 'nos', 'os', 'se'][i] + ' ' + x; });
+    return f;
+  }
+
+  /* --- Englisch --- */
+  var EN_IRR = {};
+  ('have had had|do did done|go went gone|see saw seen|make made made|take took taken|come came come|get got got|say said said|' +
+   'know knew known|think thought thought|give gave given|find found found|tell told told|eat ate eaten|write wrote written|' +
+   'read read read|run ran run|buy bought bought|speak spoke spoken|drink drank drunk|sleep slept slept|swim swam swum|' +
+   'sing sang sung|sit sat sat|stand stood stood|leave left left|meet met met|bring brought brought|begin began begun|' +
+   'feel felt felt|keep kept kept|hear heard heard|wear wore worn|win won won|lose lost lost|pay paid paid|send sent sent|' +
+   'build built built|catch caught caught|teach taught taught|sell sold sold|fly flew flown|drive drove driven|ride rode ridden|' +
+   'break broke broken|choose chose chosen|forget forgot forgotten|fall fell fallen|grow grew grown|draw drew drawn|' +
+   'throw threw thrown|cut cut cut|put put put|let let let|hit hit hit|cost cost cost|hurt hurt hurt|become became become|' +
+   'understand understood understood|spend spent spent|hold held held|show showed shown|wake woke woken|steal stole stolen|' +
+   'mean meant meant|shut shut shut|fight fought fought|forgive forgave forgiven|hide hid hidden|bite bit bitten|blow blew blown|' +
+   'ring rang rung|rise rose risen|shake shook shaken|shoot shot shot|stick stuck stuck|tear tore torn|lend lent lent|lead led led|' +
+   'feed fed fed|dig dug dug|hang hung hung|freeze froze frozen|sink sank sunk|set set set')
+    .split('|').forEach(function (t) { var p = t.split(' '); EN_IRR[p[0]] = [p[1], p[2]]; });
+  var EN_DOUBLE = { begin: 'beginn', forget: 'forgett', prefer: 'preferr', travel: 'travell', quit: 'quitt' };
+  var EN_MODAL = /^(can|must|may|will|shall|should|could|would|might)$/;
+  function enConj(raw, tense) {
+    var v = raw.replace(/\(.*?\)/g, '').trim().toLowerCase().replace(/^to\s+/, '');
+    if (!/^[a-z]+(?:[ -][a-z]+)*$/.test(v)) return null;
+    var sp = v.indexOf(' '), b = sp < 0 ? v : v.slice(0, sp), rest = sp < 0 ? '' : v.slice(sp);
+    var irr = EN_IRR[b];
+    function all(x) { return [x, x, x, x, x, x].map(function (y) { return y + rest; }); }
+    if (EN_MODAL.test(b)) return tense === 'Simple Present' ? all(b) : null;
+    function dbl() { return EN_DOUBLE[b] || (/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(b) ? b + b.slice(-1) : b); }
+    function s3() {
+      if (b === 'have') return 'has';
+      if (/(s|sh|ch|x|z|o)$/.test(b)) return b + 'es';
+      if (/[^aeiou]y$/.test(b)) return b.slice(0, -1) + 'ies';
+      return b + 's';
+    }
+    function past() {
+      if (irr) return irr[0];
+      if (/e$/.test(b)) return b + 'd';
+      if (/[^aeiou]y$/.test(b)) return b.slice(0, -1) + 'ied';
+      return dbl() + 'ed';
+    }
+    function ing() {
+      if (b === 'be') return 'being';
+      if (/ie$/.test(b)) return b.slice(0, -2) + 'ying';
+      if (/[^aeioy]e$/.test(b)) return b.slice(0, -1) + 'ing';
+      return dbl() + 'ing';
+    }
+    function each(list, tail) { return words(list).map(function (x) { return x + ' ' + tail + rest; }); }
+    if (tense === 'Simple Present') return b === 'be' ? words('am are is are are are').map(function (x) { return x + rest; }) : [b, b, s3(), b, b, b].map(function (x) { return x + rest; });
+    if (tense === 'Simple Past') return b === 'be' ? words('was were was were were were').map(function (x) { return x + rest; }) : all(past());
+    if (tense === 'Present Progressive') return each('am are is are are are', ing());
+    if (tense === 'Present Perfect') return each('have have has have have have', b === 'be' ? 'been' : irr ? irr[1] : past());
+    if (tense === 'Will-Future') return all('will ' + b);
+    return null;
+  }
+
+  /* --- Französisch --- */
+  var FR_PRES = {
+    'être': 'suis es est sommes êtes sont', avoir: 'ai as a avons avez ont', aller: 'vais vas va allons allez vont',
+    faire: 'fais fais fait faisons faites font', pouvoir: 'peux peux peut pouvons pouvez peuvent',
+    vouloir: 'veux veux veut voulons voulez veulent', venir: 'viens viens vient venons venez viennent',
+    tenir: 'tiens tiens tient tenons tenez tiennent', prendre: 'prends prends prend prenons prenez prennent',
+    dire: 'dis dis dit disons dites disent', voir: 'vois vois voit voyons voyez voient',
+    savoir: 'sais sais sait savons savez savent', devoir: 'dois dois doit devons devez doivent',
+    mettre: 'mets mets met mettons mettez mettent', lire: 'lis lis lit lisons lisez lisent',
+    'écrire': 'écris écris écrit écrivons écrivez écrivent', boire: 'bois bois boit buvons buvez boivent',
+    'connaître': 'connais connais connaît connaissons connaissez connaissent', vivre: 'vis vis vit vivons vivez vivent',
+    croire: 'crois crois croit croyons croyez croient', partir: 'pars pars part partons partez partent',
+    sortir: 'sors sors sort sortons sortez sortent', dormir: 'dors dors dort dormons dormez dorment',
+    ouvrir: 'ouvre ouvres ouvre ouvrons ouvrez ouvrent'
+  };
+  var FR_FUT = { 'être': 'ser', avoir: 'aur', aller: 'ir', faire: 'fer', pouvoir: 'pourr', vouloir: 'voudr', venir: 'viendr', tenir: 'tiendr', voir: 'verr', savoir: 'saur', devoir: 'devr', envoyer: 'enverr' };
+  function frConj(raw, tense) {
+    var v = raw.replace(/\(.*?\)/g, '').trim().toLowerCase();
+    if (!/^[a-zàâçéèêëîïôûùüœ]+$/.test(v)) return null;   // auch "se laver" & Co. bleiben zum Selbsteintragen
+    var pre = '', base = v;
+    ['prendre', 'venir', 'tenir', 'mettre'].forEach(function (k) {
+      if (v !== k && v.slice(-k.length) === k && v.length - k.length <= 4) { pre = v.slice(0, -k.length); base = k; }
+    });
+    function present() {
+      if (FR_PRES[base]) return words(FR_PRES[base]).map(function (x) { return pre + x; });
+      var stem = v.slice(0, -2), end = v.slice(-2);
+      if (end === 'er') {
+        var f = words('e es e ons ez ent').map(function (e) { return stem + e; });
+        if (/g$/.test(stem)) f[3] = stem + 'eons';
+        if (/c$/.test(stem)) f[3] = stem.slice(0, -1) + 'çons';
+        return f;
+      }
+      if (end === 'ir') return words('is is it issons issez issent').map(function (e) { return stem + e; });
+      if (end === 're') return ['s', 's', '', 'ons', 'ez', 'ent'].map(function (e) { return stem + e; });
+      return null;
+    }
+    if (tense === 'Présent') return present();
+    if (tense === 'Imparfait') {
+      var p = present();
+      if (!p) return null;
+      var st = base === 'être' ? 'ét' : p[3].slice(0, -3);
+      return words('ais ais ait ions iez aient').map(function (e) {
+        var s = st;
+        if (e.charAt(0) === 'i') { if (/ge$/.test(s)) s = s.slice(0, -1); if (/ç$/.test(s)) s = s.slice(0, -1) + 'c'; }
+        return s + e;
+      });
+    }
+    if (tense === 'Futur simple') {
+      var fs = FR_FUT[base] ? pre + FR_FUT[base] : /(er|ir)$/.test(v) ? v : /re$/.test(v) ? v.slice(0, -1) : null;
+      return fs ? words('ai as a ons ez ont').map(function (e) { return fs + e; }) : null;
+    }
+    return null;
+  }
+
+  function conjugate(key, verb, tense) {
+    try { return key === 'es' ? esConj(verb, tense) : key === 'en' ? enConj(verb, tense) : key === 'fr' ? frConj(verb, tense) : null; }
+    catch (e) { return null; }
+  }
+
+  var G_TEMPLATES = {
+    es: [
+      { name: 'Presente: regelmäßige Verben', tense: 'Presente', verbs: [['hablar', 'sprechen'], ['comer', 'essen'], ['vivir', 'leben, wohnen']] },
+      { name: 'Presente: ser, estar, tener, ir', tense: 'Presente', verbs: [['ser', 'sein'], ['estar', 'sein, sich befinden'], ['tener', 'haben'], ['ir', 'gehen, fahren']] },
+      { name: 'Pretérito indefinido: erste Verben', tense: 'Pretérito indefinido', verbs: [['hablar', 'sprechen'], ['comer', 'essen'], ['ir', 'gehen, fahren'], ['tener', 'haben']] }
+    ],
+    en: [
+      { name: 'Simple Present: be, have, do, work', tense: 'Simple Present', verbs: [['to be', 'sein'], ['to have', 'haben'], ['to do', 'tun, machen'], ['to work', 'arbeiten']] },
+      { name: 'Simple Past: unregelmäßige Verben', tense: 'Simple Past', verbs: [['to go', 'gehen'], ['to see', 'sehen'], ['to make', 'machen'], ['to take', 'nehmen'], ['to come', 'kommen'], ['to buy', 'kaufen']] },
+      { name: 'Present Progressive', tense: 'Present Progressive', verbs: [['to work', 'arbeiten'], ['to make', 'machen'], ['to run', 'rennen']] }
+    ],
+    fr: [
+      { name: 'Présent: être, avoir, aller, faire', tense: 'Présent', verbs: [['être', 'sein'], ['avoir', 'haben'], ['aller', 'gehen'], ['faire', 'machen']] },
+      { name: 'Présent: regelmäßige Verben', tense: 'Présent', verbs: [['parler', 'sprechen'], ['finir', 'beenden'], ['attendre', 'warten']] }
+    ]
+  };
+
+  /* Aus einer Grammatikliste werden Übungskarten: eine pro Verb und Person */
+  function grammarCards(gl) {
+    var G = GRAMMAR[gKey(gl.lang)], out = [];
+    gl.items.forEach(function (it) {
+      var filled = it.forms.map(function (f) { return (f || '').trim(); });
+      var some = filled.filter(Boolean);
+      if (!some.length) return;
+      var same = some.length === 6 && some.every(function (f) { return f === some[0]; });
+      if (same) { out.push({ id: it.id + ':all', it: it, pron: null, form: some[0], cut: some[0].length }); return; }
+      // Endung = was nach dem gemeinsamen Stamm kommt. Verglichen wird das letzte Wort ("me levanto", "has worked").
+      var start = filled.map(function (f) { return f.lastIndexOf(' ') + 1; });
+      function stemOf(idx) {
+        var l = idx.map(function (i) { return filled[i].slice(start[i]); }).filter(Boolean);
+        if (l.length < 2) return '';
+        var st = l[0];
+        l.forEach(function (f) { var i = 0; while (i < st.length && i < f.length && st[i] === f[i]) i++; st = st.slice(0, i); });
+        return st.length < 2 ? '' : st;
+      }
+      var all = stemOf([0, 1, 2, 3, 4, 5]), stems = [all, all, all, all, all, all];
+      if (!all) {
+        // Stammwechsel: yo/tú/él/ellos haben einen Stamm (pued-), nosotros/vosotros den anderen (pod-)
+        var boot = stemOf([0, 1, 2, 5]), rest = stemOf([3, 4]);
+        if (boot && rest) stems = [boot, boot, boot, rest, rest, boot];
+      }
+      filled.forEach(function (f, i) {
+        if (f) out.push({ id: it.id + ':' + i, it: it, pron: G.pron[i], form: f, cut: stems[i] ? start[i] + stems[i].length : f.length });
+      });
+    });
+    return out;
+  }
+  function sayPron(key, pron, form) {
+    var p = pron.replace(/\s*\(.*\)/, '');
+    if (key === 'fr' && p === 'je' && /^[aeiouyhâêîôûéèàœ]/i.test(form)) return "j'";
+    return p + ' ';
+  }
+
+  function viewGEdit(gl) {
+    var key = gKey(gl.lang), G = GRAMMAR[key];
+    var practiseBtn = h('button', { class: 'btn primary', onclick: function () { go('gstudy', gl.id); } }, 'Üben');
+    var count = h('span'), list = h('div', { class: 'gitems' });
+    var none = h('p', { class: 'empty' }, 'Noch keine Verben in dieser Liste.');
+    function refreshMeta() {
+      count.textContent = ' (' + gl.items.length + ')';
+      practiseBtn.disabled = !grammarCards(gl).length;
+      none.hidden = !!gl.items.length;
+    }
+    function itemCard(it) {
+      var card = h('div', { class: 'gitem' },
+        h('div', { class: 'gitem-head' },
+          h('div', null, h('b', null, it.verb || 'Verb'), it.tense ? ' · ' + it.tense : '', it.de ? h('span', { class: 'gitem-de' }, ' – ' + it.de) : null),
+          h('button', { class: 'x', 'aria-label': 'Verb löschen', title: 'Verb löschen', onclick: function () {
+            gl.items.splice(gl.items.indexOf(it), 1); save(); card.remove(); refreshMeta();
+          } }, '✕')),
+        it.forms.map(function (f, i) {
+          return h('label', { class: 'grow' },
+            h('span', { class: 'gpron' }, G.pron[i], G.pron !== DE_PRON ? h('small', null, DE_PRON[i]) : null),
+            h('input', { class: 'field', value: f, autocapitalize: 'off', spellcheck: false,
+              oninput: function (e) { it.forms[i] = e.target.value; save(); refreshMeta(); } }));
+        }));
+      return card;
+    }
+    function addItem(verb, de, tense, quiet) {
+      var forms = tense ? conjugate(key, verb, tense) : null;
+      var it = { id: uid(), verb: verb.replace(/\s*\(.*?\)\s*/g, ' ').trim(), de: de, tense: tense, forms: forms || ['', '', '', '', '', ''] };
+      gl.items.push(it);
+      var card = itemCard(it);
+      list.appendChild(card);
+      if (!quiet) {
+        save(); refreshMeta();
+        if (!forms) { toast('Bitte trag die Formen selbst ein'); card.querySelector('.grow input').focus(); }
+        else card.scrollIntoView({ block: 'nearest' });
+      }
+      return it;
+    }
+
+    var inVerb = h('input', { class: 'field', placeholder: 'Verb' + (G.example ? ', z. B. ' + G.example : ' (Grundform)'), 'aria-label': 'Verb', autocapitalize: 'off', enterKeyHint: 'next' });
+    var inDe = h('input', { class: 'field', placeholder: 'Deutsch (freiwillig)', 'aria-label': 'Deutsch', autocapitalize: 'off', enterKeyHint: 'done' });
+    var inTense = G.tenses.length
+      ? h('select', { class: 'field', 'aria-label': 'Zeitform' }, G.tenses.map(function (t) { return h('option', { value: t }, t); }), h('option', { value: '' }, 'Andere Zeitform (selbst eintragen)'))
+      : h('input', { class: 'field', placeholder: 'Zeitform, z. B. Präsens (freiwillig)', 'aria-label': 'Zeitform', autocapitalize: 'off' });
+    function addFromForm() {
+      var verb = inVerb.value.trim();
+      if (!verb) { inVerb.focus(); return; }
+      addItem(verb, inDe.value.trim(), inTense.value.trim());
+      inVerb.value = ''; inDe.value = '';
+    }
+    inVerb.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inDe.focus(); } });
+    inDe.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addFromForm(); } });
+
+    app.appendChild(h('div', { class: 'topbar' },
+      h('button', { class: 'btn ghost', onclick: back }, '‹ Listen'), practiseBtn));
+    app.appendChild(h('div', { class: 'grid2' },
+      h('div', null,
+        h('label', { class: 'lbl', htmlFor: 'g-name' }, 'Name der Liste'),
+        h('input', { class: 'field', id: 'g-name', value: gl.name, placeholder: 'z. B. Presente',
+          oninput: function (e) { gl.name = e.target.value; save(); } })),
+      h('div', null,
+        h('label', { class: 'lbl', htmlFor: 'g-lang' }, 'Fremdsprache'),
+        h('input', { class: 'field', id: 'g-lang', value: gl.lang, placeholder: 'Spanisch',
+          oninput: function (e) { gl.lang = e.target.value; save(); },
+          onchange: function () { if (gKey(gl.lang) !== key) render(route); } }))
+    ));
+
+    app.appendChild(h('section', { class: 'section' },
+      h('h2', null, 'Verb hinzufügen'),
+      h('div', { class: 'add-row' }, inVerb, inDe, h('div', { style: 'grid-column:1/-1' }, inTense),
+        h('button', { class: 'btn', onclick: addFromForm }, 'Hinzufügen')),
+      h('p', { class: 'scan-note' }, G.tenses.length
+        ? 'Die Formen werden nach den Regeln ausgefüllt, bei häufigen unregelmäßigen Verben gleich richtig. Prüfe sie trotzdem – du kannst jede Form ändern.'
+        : 'Für diese Sprache trägst du die Formen selbst ein. Automatisch ausgefüllt wird bei Spanisch, Englisch und Französisch.')));
+
+    var tpl = G_TEMPLATES[key];
+    if (tpl) {
+      app.appendChild(h('section', { class: 'section' },
+        h('h2', null, 'Vorlagen'),
+        h('div', { class: 'tpl' }, tpl.map(function (t) {
+          return h('button', { class: 'btn', onclick: function () {
+            var added = 0;
+            t.verbs.forEach(function (vb) {
+              // was schon in der Liste steht, nicht doppelt anlegen
+              var has = gl.items.some(function (it) { return it.verb.toLowerCase() === vb[0].toLowerCase() && it.tense === t.tense; });
+              if (!has) { addItem(vb[0], vb[1], t.tense, true); added++; }
+            });
+            if (!gl.name.trim()) { gl.name = t.name; document.getElementById('g-name').value = t.name; }
+            save(); refreshMeta();
+            toast(added ? plural(added, 'Verb', 'Verben') + ' hinzugefügt' : 'Diese Verben sind schon in der Liste');
+          } }, '+ ' + t.name);
+        }))));
+    }
+
+    app.appendChild(h('section', { class: 'section' }, h('h2', null, 'Verben', count), list, none));
+    gl.items.forEach(function (it) { list.appendChild(itemCard(it)); });
+
+    app.appendChild(h('div', { class: 'foot' },
+      h('span'),
+      h('button', { class: 'btn danger', onclick: function () {
+        if (!confirm('Grammatikliste „' + nameOf(gl) + '“ mit allen Verben löschen?')) return;
+        state.grammar.splice(state.grammar.indexOf(gl), 1); save(); back();
+      } }, 'Liste löschen')));
+    refreshMeta();
+  }
+
+  function viewGStudy(gl) {
+    var key = gKey(gl.lang);
+    function norm(s) { return s.toLowerCase().replace(/[’`´]/g, "'").replace(/\s+/g, ' ').replace(/\s*'\s*/g, "'").trim(); }
+    function plain(s) { return norm(s).normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+    function accepted(c) {
+      var out = [];
+      c.form.split('/').forEach(function (f) {
+        f = f.trim(); if (!f) return;
+        out.push(f);
+        if (c.pron) c.pron.replace(/\s*\(.*\)/, '').split('/').forEach(function (p) { out.push(sayPron(key, p, f) + f); out.push(p + ' ' + f); });
+      });
+      return out;
+    }
+    trainer({
+      cards: grammarCards(gl),
+      segLabel: 'Übungsart',
+      segs: [
+        { text: 'Karten', on: function () { return state.gmode !== 'typed'; }, pick: function () { state.gmode = 'cards'; save(); } },
+        { text: 'Schreiben', on: function () { return state.gmode === 'typed'; }, pick: function () { state.gmode = 'typed'; save(); } }
+      ],
+      typed: function () { return state.gmode === 'typed'; },
+      chars: GRAMMAR[key].chars,
+      view: function (c) {
+        var it = c.it, label = it.tense || 'Verbform', lead = c.pron ? sayPron(key, c.pron, c.form) : '';
+        var verbLine = it.verb + (it.de ? ' – ' + it.de : '');
+        return {
+          qLabel: label, q: c.pron ? c.pron + ' …' : it.verb, qSub: c.pron ? verbLine : (it.de || ''),
+          aLabel: label, a: lead + c.form, aSub: verbLine,
+          aNode: function () {
+            return h('span', null, lead + c.form.slice(0, c.cut), c.cut < c.form.length ? h('span', { class: 'ending' }, c.form.slice(c.cut)) : null);
+          }
+        };
+      },
+      check: function (c, text) {
+        var list = accepted(c), t = norm(text), i;
+        for (i = 0; i < list.length; i++) if (norm(list[i]) === t) return 'ok';
+        for (i = 0; i < list.length; i++) if (plain(list[i]) === plain(text)) return 'near';
+        return 'no';
+      }
+    });
   }
 
   document.addEventListener('keydown', function (e) { if (keyHandler) keyHandler(e); });
